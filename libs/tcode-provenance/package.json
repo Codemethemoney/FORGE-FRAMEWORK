@@ -1,0 +1,46 @@
+{
+  "name": "@forge/tcode-provenance",
+  "version": "1.0.0",
+  "description": "Cryptographic provenance system with Ed25519 signing and audit trails",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src tests --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "provenance",
+    "cryptography",
+    "ed25519",
+    "audit",
+    "chain-of-custody",
+    "tcode"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/ed25519": "^2.0.0",
+    "@noble/hashes": "^1.3.3",
+    "zod": "^3.22.4",
+    "msgpack-lite": "^0.1.26",
+    "@forge/tcode-core": "workspace:*",
+    "@forge/tcode-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.19",
+    "vitest": "^1.2.2",
+    "@vitest/coverage-v8": "^1.2.2",
+    "typescript": "^5.3.3",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "@types/msgpack-lite": "^0.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

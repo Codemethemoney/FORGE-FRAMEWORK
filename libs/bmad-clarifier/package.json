@@ -1,0 +1,64 @@
+{
+  "name": "@forge/bmad-clarifier",
+  "version": "1.0.0",
+  "description": "Prompt Clarification Engine for B-Mad Integration - Transform vague prompts into comprehensive specifications",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:benchmark": "node tests/benchmark.js",
+    "lint": "eslint 'src/**/*.{ts,tsx}'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist coverage",
+    "validate": "npm run lint && npm run typecheck && npm run test"
+  },
+  "dependencies": {
+    "@forge/bmad-core": "workspace:*",
+    "@forge/usa-contracts": "workspace:*",
+    "@forge/agent-core": "workspace:*",
+    "natural": "^6.10.4",
+    "compromise": "^14.13.0",
+    "sentiment": "^5.0.2",
+    "uuid": "^10.0.0",
+    "eventemitter3": "^5.0.1",
+    "joi": "^17.11.0",
+    "lodash": "^4.17.21",
+    "lru-cache": "^10.0.1",
+    "p-limit": "^5.0.0",
+    "p-retry": "^6.2.0",
+    "winston": "^3.13.1",
+    "openai": "^4.24.1",
+    "@anthropic-ai/sdk": "^0.24.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "@types/node": "^20.10.5",
+    "@types/lodash": "^4.14.202",
+    "@types/natural": "^5.1.5",
+    "@types/sentiment": "^5.0.4",
+    "@typescript-eslint/eslint-plugin": "^6.16.0",
+    "@typescript-eslint/parser": "^6.16.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "clarification",
+    "prompt",
+    "nlp",
+    "conversation",
+    "requirements",
+    "bmad",
+    "forge"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT"
+}

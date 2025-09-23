@@ -1,0 +1,17 @@
+{
+  "name": "@forge/tcode-types",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": { 
+    "build": "tsc -b", 
+    "clean": "rimraf dist tsconfig.tsbuildinfo", 
+    "typecheck": "tsc --noEmit" 
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "rimraf": "^5.0.5"
+  }
+}

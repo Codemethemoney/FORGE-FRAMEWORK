@@ -1,0 +1,65 @@
+# Git files
+.git/
+.gitignore
+.gitattributes
+
+# Dependencies
+node_modules/
+**/node_modules/
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Build outputs
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Test files
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+*.test.ts
+*.spec.ts
+**/__tests__/
+
+# Development files
+.env
+.env.local
+.env.*.local
+*.log
+logs/
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.circleci/
+
+# Temporary files
+tmp/
+temp/
+.cache/
+.nx/
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Docker files (don't copy Docker files into Docker context)
+Dockerfile*
+docker-compose*
+.dockerignore

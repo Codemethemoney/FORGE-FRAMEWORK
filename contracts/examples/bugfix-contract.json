@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "id": "123e4567-e89b-12d3-a456-426614174000",
+    "version": "1.0.0",
+    "timestamp": "2024-01-15T14:45:00Z",
+    "author": {
+      "name": "Jane Fixer",
+      "email": "jane@forgeframework.dev"
+    },
+    "status": "active",
+    "priority": "critical",
+    "tags": ["bugfix", "performance", "memory-leak"]
+  },
+  "intent": {
+    "problem": {
+      "summary": "Memory leak in the T-Code indexing system causing OOM errors",
+      "description": "The T-Code indexing system is not properly releasing memory after indexing large files, leading to out-of-memory errors in production. This occurs specifically when processing files larger than 100MB.",
+      "currentState": "System crashes after processing ~50 large files",
+      "impact": "Production outages occurring daily, affecting all users",
+      "affectedEntities": ["tcode-indexer", "memory-manager", "storage-system"]
+    },
+    "solution": {
+      "summary": "Fix memory leak by implementing proper cleanup in the indexer",
+      "approach": "Implement proper disposal patterns for buffers and clear WeakMap references after indexing. Add memory pressure monitoring and automatic garbage collection triggers when memory usage exceeds thresholds.",
+      "expectedOutcome": "System can process unlimited files without memory issues"
+    },
+    "metrics": [
+      {
+        "name": "Memory Usage",
+        "current": "4GB after 50 files",
+        "target": "500MB steady state",
+        "unit": "megabytes",
+        "measurement": "Process memory monitoring"
+      },
+      {
+        "name": "Files Processed",
+        "current": 50,
+        "target": 10000,
+        "unit": "files",
+        "measurement": "Load test results"
+      }
+    ]
+  },
+  "scope": {
+    "included": {
+      "files": [
+        "libs/tcode-core/src/index/index.ts",
+        "libs/tcode-core/src/utils/memory-manager.ts",
+        "libs/tcode-core/src/storage/memory.ts"
+      ],
+      "patterns": ["**/memory*.ts", "**/index*.ts"],
+      "languages": ["typescript"]
+    },
+    "excluded": {
+      "patterns": ["*.test.ts", "*.spec.ts"]
+    },
+    "maxDepth": 3
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "memory-stable",
+      "description": "Memory usage remains stable after processing 1000 files",
+      "type": "automated",
+      "validation": {
+        "command": "npm run test:memory-leak",
+        "expected": "PASS",
+        "tolerance": 0
+      },
+      "required": true,
+      "weight": 50
+    },
+    {
+      "id": "performance-maintained",
+      "description": "Indexing performance not degraded by fix",
+      "type": "automated",
+      "validation": {
+        "command": "npm run benchmark:indexing",
+        "expected": 5,
+        "tolerance": 0.5,
+        "validator": "checkIndexingSpeed"
+      },
+      "required": true,
+      "weight": 30
+    },
+    {
+      "id": "no-regressions",
+      "description": "All existing tests still pass",
+      "type": "automated",
+      "validation": {
+        "command": "npm test",
+        "pattern": "\\d+ passing, 0 failing"
+      },
+      "required": true,
+      "weight": 20
+    }
+  ],
+  "compliance": {
+    "coverage": {
+      "statements": 100,
+      "branches": 100,
+      "functions": 100,
+      "lines": 100
+    },
+    "security": {
+      "auditEnabled": true,
+      "maxCritical": 0,
+      "maxHigh": 0
+    },
+    "performance": {
+      "maxLatency": 5
+    }
+  },
+  "execution": {
+    "environment": {
+      "nodeVersion": ">=18.0.0",
+      "variables": {
+        "NODE_OPTIONS": "--max-old-space-size=512"
+      }
+    },
+    "timeout": {
+      "total": 300,
+      "test": 60
+    },
+    "rollback": {
+      "enabled": true,
+      "triggers": ["test-failure", "compliance-violation"],
+      "strategy": "git-revert"
+    }
+  }
+}

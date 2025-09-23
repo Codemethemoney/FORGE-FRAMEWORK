@@ -1,0 +1,84 @@
+{
+  "name": "@forge/bmad-validator",
+  "version": "1.0.0",
+  "description": "Recursive Validation System for B-Mad Integration - Progressive validation at every checkpoint",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist coverage",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:ci": "jest --ci --coverage --maxWorkers=50%",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "type-check": "tsc --noEmit",
+    "validate": "npm run lint && npm run type-check && npm run test",
+    "benchmark": "ts-node benchmarks/validation-performance.ts",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "validation",
+    "recursive",
+    "checkpoint",
+    "bmad",
+    "confidence",
+    "schema",
+    "business-rules"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/bmad-core": "*",
+    "@forge/usa-contracts": "*",
+    "@forge/agent-core": "*",
+    "@forge/tcode-core": "*",
+    "joi": "^17.11.0",
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "zod": "^3.22.4",
+    "yup": "^1.3.3",
+    "p-limit": "^5.0.0",
+    "p-retry": "^6.2.0",
+    "p-map": "^6.0.0",
+    "eventemitter3": "^5.0.1",
+    "decimal.js": "^10.4.3",
+    "mathjs": "^13.0.3",
+    "lru-cache": "^10.0.1",
+    "uuid": "^10.0.0",
+    "winston": "^3.13.1",
+    "chalk": "^5.3.0",
+    "debug": "^4.3.4",
+    "lodash.debounce": "^4.0.8",
+    "lodash.throttle": "^4.1.1",
+    "graphlib": "^2.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/jest": "^29.5.0",
+    "@types/debug": "^4.1.12",
+    "@types/uuid": "^10.0.0",
+    "@types/lodash.debounce": "^4.0.9",
+    "@types/lodash.throttle": "^4.1.9",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

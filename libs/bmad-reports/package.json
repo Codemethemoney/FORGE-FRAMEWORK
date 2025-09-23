@@ -1,0 +1,62 @@
+{
+  "name": "@forge/bmad-reports",
+  "version": "1.0.0",
+  "description": "B-MAD Validation Report Generator with comprehensive reporting and visualization",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "keywords": [
+    "bmad",
+    "reports",
+    "validation",
+    "visualization",
+    "forge",
+    "reporting"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/bmad-core": "workspace:*",
+    "@forge/bmad-validator": "workspace:*",
+    "@forge/bmad-confidence": "workspace:*",
+    "@forge/common": "workspace:*",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.11.24",
+    "@types/uuid": "^10.0.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.3.3"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/tests"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/**/*.d.ts",
+      "!src/**/*.test.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 95,
+        "functions": 95,
+        "lines": 95,
+        "statements": 95
+      }
+    }
+  }
+}

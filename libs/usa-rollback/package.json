@@ -1,0 +1,71 @@
+{
+  "name": "@forge/usa-rollback",
+  "version": "1.0.0",
+  "description": "US-A Contract rollback mechanisms with state management and recovery",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/**/*.ts",
+    "format": "prettier --write src/**/*.ts",
+    "rollback": "node dist/cli.js",
+    "dev": "tsx watch src/cli.ts"
+  },
+  "bin": {
+    "forge-rollback": "./dist/cli.js"
+  },
+  "keywords": [
+    "rollback",
+    "recovery",
+    "state-management",
+    "snapshot",
+    "version-control",
+    "usa-contract",
+    "forge-framework"
+  ],
+  "dependencies": {
+    "@forge/usa-contracts": "workspace:*",
+    "@forge/tcode-core": "workspace:*",
+    "@forge/usa-ci": "workspace:*",
+    "chalk": "^5.3.0",
+    "commander": "^12.0.0",
+    "fs-extra": "^11.2.0",
+    "glob": "^10.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.21",
+    "ora": "^8.0.1",
+    "p-limit": "^5.0.0",
+    "pino": "^9.0.0",
+    "semver": "^7.6.0",
+    "simple-git": "^3.22.0",
+    "tar": "^6.2.0",
+    "yaml": "^2.4.1",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/lodash": "^4.14.202",
+    "@types/node": "^20.11.0",
+    "@types/semver": "^7.5.6",
+    "@types/tar": "^6.1.11",
+    "@vitest/coverage-v8": "^1.2.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/forge-framework/usa-rollback.git"
+  },
+  "license": "MIT",
+  "author": "FORGE Framework Team"
+}

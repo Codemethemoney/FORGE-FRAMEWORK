@@ -1,0 +1,64 @@
+# Build outputs
+dist/
+build/
+coverage/
+T-CODE_US-A_Project_BUILD/
+
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Generated files
+*.generated.ts
+*.d.ts
+*.min.js
+*.min.css
+
+# Environment files
+.env*
+
+# Binary/Media files
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.webp
+*.woff
+*.woff2
+*.ttf
+*.eot
+
+# Specific large/generated JSON files (NOT all JSON!)
+coverage/*.json
+dist/**/*.json
+build/**/*.json
+stats.json
+
+# Specific files to ignore
+CHANGELOG.md
+LICENSE
+
+# Third-party/vendor files
+vendor/
+public/vendor/
+
+# Database files
+*.sqlite
+*.db
+
+# Log files
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/*.code-workspace
+*.code-workspace

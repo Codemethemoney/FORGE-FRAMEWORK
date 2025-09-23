@@ -1,0 +1,522 @@
+{
+  "$schema": "https://forge-framework.dev/schemas/commit-rules.json",
+  "version": "2.0.0",
+  "extends": ["@forge/base-rules", "@commitlint/config-conventional"],
+  
+  "global_settings": {
+    "require_ticket": false,
+    "max_line_length": 100,
+    "allow_unsigned": true,
+    "enforce_conventional": true,
+    "require_gpg_sign": false,
+    "min_subject_length": 10,
+    "max_subject_length": 72,
+    "subject_full_stop": false,
+    "subject_case": "lower-case",
+    "body_max_line_length": 100,
+    "footer_max_line_length": 100,
+    "allow_merge_commits": false,
+    "allow_revert_commits": true,
+    "allow_squash_commits": true
+  },
+
+  "severity_levels": {
+    "error": 2,
+    "warn": 1,
+    "info": 0,
+    "debug": -1
+  },
+
+  "performance_targets": {
+    "validation_time_ms": 100,
+    "max_commit_size_kb": 100,
+    "max_files_per_commit": 50,
+    "max_lines_changed": 1000,
+    "target_latency_ms": 8
+  },
+
+  "custom_patterns": {
+    "ticket_pattern": "(FORGE-\\d+|#\\d+|NO-TICKET)",
+    "performance_pattern": "\\d+ms|\\d+%|\\d+x faster",
+    "coverage_pattern": "\\d+%\\s*(coverage|cov)",
+    "breaking_pattern": "BREAKING CHANGE:",
+    "security_pattern": "SECURITY:|CVE-\\d{4}-\\d+",
+    "api_version_pattern": "v\\d+\\.\\d+\\.\\d+(-[a-z]+\\.\\d+)?",
+    "pr_pattern": "#\\d+|PR-\\d+",
+    "emoji_pattern": ":[a-z_]+:|[\\u{1F300}-\\u{1F9FF}]",
+    "co_author_pattern": "Co-authored-by: .+ <.+@.+>",
+    "signed_off_pattern": "Signed-off-by: .+ <.+@.+>",
+    "issue_pattern": "(Closes|Fixes|Resolves)\\s+#\\d+",
+    "dependency_pattern": "(Depends on|Blocked by)\\s+#\\d+"
+  },
+
+  "type_requirements": {
+    "feat": {
+      "require_body": true,
+      "min_body_length": 30,
+      "require_ticket": true,
+      "require_tests": true,
+      "require_documentation": true,
+      "require_changelog_entry": true,
+      "require_performance_metrics": false,
+      "require_security_review": false,
+      "allow_breaking_changes": true,
+      "max_scope_depth": 2,
+      "severity": "error",
+      "auto_labels": ["enhancement", "needs-review"],
+      "reviewers": ["@forge/senior-devs"],
+      "min_reviewers": 2
+    },
+    "fix": {
+      "require_body": true,
+      "min_body_length": 20,
+      "require_ticket": true,
+      "require_tests": true,
+      "require_root_cause": true,
+      "require_regression_test": true,
+      "require_verification_steps": true,
+      "severity": "error",
+      "auto_labels": ["bug", "needs-qa"],
+      "reviewers": ["@forge/qa-team"],
+      "min_reviewers": 1
+    },
+    "perf": {
+      "require_metrics": true,
+      "require_body": true,
+      "require_before_after": true,
+      "min_improvement": 10,
+      "require_benchmark_results": true,
+      "require_profiling_data": false,
+      "require_latency_target": true,
+      "max_latency_ms": 8,
+      "severity": "error",
+      "auto_labels": ["performance", "needs-benchmark"],
+      "reviewers": ["@forge/perf-team"],
+      "min_reviewers": 1
+    },
+    "test": {
+      "require_coverage": true,
+      "min_coverage_increase": 0,
+      "require_test_type": true,
+      "allowed_test_types": ["unit", "integration", "e2e", "performance", "security"],
+      "severity": "warn",
+      "auto_labels": ["testing"],
+      "reviewers": [],
+      "min_reviewers": 0
+    },
+    "docs": {
+      "require_body": false,
+      "require_preview_link": false,
+      "allowed_doc_types": ["api", "user", "developer", "architecture"],
+      "severity": "info",
+      "auto_labels": ["documentation"],
+      "reviewers": ["@forge/docs-team"],
+      "min_reviewers": 0
+    },
+    "refactor": {
+      "require_body": true,
+      "min_body_length": 20,
+      "require_justification": true,
+      "require_no_behavior_change": true,
+      "require_tests_pass": true,
+      "severity": "warn",
+      "auto_labels": ["refactor", "needs-careful-review"],
+      "reviewers": ["@forge/senior-devs"],
+      "min_reviewers": 2
+    },
+    "style": {
+      "require_body": false,
+      "auto_merge_if_ci_passes": true,
+      "severity": "info",
+      "auto_labels": ["formatting"],
+      "reviewers": [],
+      "min_reviewers": 0
+    },
+    "build": {
+      "require_body": true,
+      "require_ci_validation": true,
+      "require_dependency_review": true,
+      "severity": "warn",
+      "auto_labels": ["build", "dependencies"],
+      "reviewers": ["@forge/devops"],
+      "min_reviewers": 1
+    },
+    "ci": {
+      "require_body": true,
+      "require_pipeline_validation": true,
+      "require_security_scan": true,
+      "severity": "warn",
+      "auto_labels": ["ci/cd"],
+      "reviewers": ["@forge/devops"],
+      "min_reviewers": 1
+    },
+    "chore": {
+      "require_body": false,
+      "auto_merge_if_ci_passes": false,
+      "severity": "info",
+      "auto_labels": ["maintenance"],
+      "reviewers": [],
+      "min_reviewers": 0
+    },
+    "revert": {
+      "require_original_commit": true,
+      "require_justification": true,
+      "fast_track_approval": true,
+      "severity": "error",
+      "auto_labels": ["revert", "urgent"],
+      "reviewers": ["@forge/senior-devs"],
+      "min_reviewers": 1
+    },
+    "release": {
+      "require_version": true,
+      "require_changelog": true,
+      "require_tag": true,
+      "require_release_notes": true,
+      "severity": "error",
+      "auto_labels": ["release"],
+      "reviewers": ["@forge/release-team"],
+      "min_reviewers": 2
+    },
+    "security": {
+      "require_cve_reference": false,
+      "require_security_review": true,
+      "require_penetration_test": false,
+      "fast_track_approval": true,
+      "severity": "error",
+      "auto_labels": ["security", "urgent"],
+      "reviewers": ["@forge/security-team"],
+      "min_reviewers": 2
+    },
+    "wip": {
+      "max_lifetime_hours": 24,
+      "auto_convert_to_draft": true,
+      "block_merge": true,
+      "severity": "warn",
+      "auto_labels": ["work-in-progress", "do-not-merge"],
+      "reviewers": [],
+      "min_reviewers": 0
+    }
+  },
+
+  "scope_requirements": {
+    "tcode": {
+      "require_performance_metrics": true,
+      "max_latency_ms": 8,
+      "require_token_count": true,
+      "max_token_increase": 1000,
+      "require_index_update": true
+    },
+    "usa": {
+      "require_contract_validation": true,
+      "require_scope_definition": true,
+      "require_binary_pass_fail": true
+    },
+    "agent": {
+      "require_orchestration_plan": true,
+      "require_agent_type": true,
+      "allowed_agent_types": ["orchestrator", "developer", "test", "audit", "patent"]
+    },
+    "bmad": {
+      "require_decomposition_depth": true,
+      "max_decomposition_depth": 10,
+      "require_aggregation_strategy": true
+    },
+    "ml": {
+      "require_model_version": true,
+      "require_accuracy_metrics": true,
+      "require_training_data_hash": true,
+      "require_experiment_id": true
+    },
+    "security": {
+      "require_threat_model": false,
+      "require_security_review": true,
+      "require_penetration_test": false
+    },
+    "api": {
+      "require_version_bump": true,
+      "require_openapi_update": true,
+      "require_backwards_compatibility": true,
+      "require_deprecation_notice": false
+    },
+    "db": {
+      "require_migration": true,
+      "require_rollback_script": true,
+      "require_backup_strategy": true
+    },
+    "ui": {
+      "require_screenshot": false,
+      "require_accessibility_check": true,
+      "require_responsive_test": true
+    },
+    "infra": {
+      "require_terraform_plan": true,
+      "require_cost_estimate": true,
+      "require_disaster_recovery": true
+    }
+  },
+
+  "branch_protection": {
+    "main": {
+      "allowed_types": ["feat", "fix", "docs", "perf", "build", "ci", "chore", "revert", "release", "security"],
+      "forbidden_types": ["wip"],
+      "require_signed": true,
+      "require_ci_pass": true,
+      "require_reviews": 2,
+      "dismiss_stale_reviews": true,
+      "require_up_to_date": true,
+      "require_conversation_resolution": true,
+      "require_linear_history": true,
+      "include_administrators": false,
+      "restrict_push_access": ["@forge/release-team"],
+      "allow_force_push": false,
+      "allow_deletions": false
+    },
+    "develop": {
+      "allowed_types": "all",
+      "forbidden_types": [],
+      "require_signed": false,
+      "require_ci_pass": true,
+      "require_reviews": 1,
+      "dismiss_stale_reviews": false,
+      "require_up_to_date": false,
+      "require_conversation_resolution": true,
+      "require_linear_history": false,
+      "include_administrators": false,
+      "allow_force_push": false,
+      "allow_deletions": false
+    },
+    "release/*": {
+      "allowed_types": ["fix", "docs", "build", "release", "security"],
+      "forbidden_types": ["feat", "refactor", "wip"],
+      "require_signed": true,
+      "require_ci_pass": true,
+      "require_reviews": 2,
+      "require_security_review": true,
+      "dismiss_stale_reviews": true,
+      "require_up_to_date": true,
+      "freeze_window": "2 days before release",
+      "require_change_approval_board": true,
+      "allow_force_push": false,
+      "allow_deletions": false
+    },
+    "hotfix/*": {
+      "allowed_types": ["fix", "security"],
+      "forbidden_types": ["feat", "refactor", "style", "wip"],
+      "require_signed": true,
+      "require_ci_pass": true,
+      "require_reviews": 2,
+      "fast_track": true,
+      "require_emergency_approval": true,
+      "notify_on_merge": ["@forge/oncall", "@forge/security-team"],
+      "auto_deploy": false
+    }
+  },
+
+  "environment_rules": {
+    "development": {
+      "all_rules_severity": "warn",
+      "allow_direct_commits": true,
+      "require_ticket": false
+    },
+    "staging": {
+      "all_rules_severity": "error",
+      "require_ticket": true,
+      "require_ci_pass": true,
+      "require_reviews": 1
+    },
+    "production": {
+      "all_rules_severity": "error",
+      "require_ticket": true,
+      "require_signed": true,
+      "require_approval": true,
+      "require_change_window": true,
+      "require_rollback_plan": true,
+      "require_monitoring_alerts": true
+    }
+  },
+
+  "automation": {
+    "auto_link_issues": true,
+    "auto_update_changelog": true,
+    "auto_version_bump": true,
+    "auto_tag_release": true,
+    "auto_close_issues": ["fix", "feat"],
+    "auto_request_review": {
+      "feat": ["@forge/senior-devs"],
+      "fix": ["@forge/qa-team"],
+      "security": ["@forge/security-team"],
+      "perf": ["@forge/perf-team"],
+      "api": ["@forge/api-team"]
+    },
+    "auto_merge": {
+      "enabled": true,
+      "allowed_types": ["style", "docs", "chore"],
+      "require_ci_pass": true,
+      "require_up_to_date": true,
+      "delete_branch_on_merge": true
+    },
+    "auto_assign": {
+      "enabled": true,
+      "use_code_owners": true,
+      "round_robin": true,
+      "skip_keywords": ["wip", "draft"]
+    },
+    "auto_label": {
+      "enabled": true,
+      "from_commit_type": true,
+      "from_branch_name": true,
+      "from_file_paths": true
+    },
+    "notifications": {
+      "slack": {
+        "enabled": true,
+        "channel": "#forge-commits",
+        "mention_on_failure": ["@forge-oncall"],
+        "include_diff_preview": false
+      },
+      "email": {
+        "enabled": false,
+        "recipients": ["team@forge-framework.dev"],
+        "on_events": ["merge", "failure"]
+      }
+    }
+  },
+
+  "team_guidelines": {
+    "ticket_url_template": "https://forge.atlassian.net/browse/{id}",
+    "documentation_url": "https://docs.forge-framework.dev",
+    "contributing_url": "https://github.com/forge-framework/forge/blob/main/CONTRIBUTING.md",
+    "code_review_checklist": "https://forge.internal/review-checklist",
+    "documentation_required": ["feat", "fix", "perf", "breaking", "api"],
+    "review_required": ["feat", "fix", "refactor", "perf", "security"],
+    "auto_assign_reviewers": true,
+    "max_review_wait_hours": 24,
+    "stale_review_days": 3,
+    "code_owners": {
+      "libs/tcode-*": ["@forge/tcode-team"],
+      "libs/usa-*": ["@forge/contracts-team"],
+      "libs/agent-*": ["@forge/agents-team"],
+      "libs/bmad-*": ["@forge/bmad-team"],
+      "libs/ml-*": ["@forge/ml-team"],
+      "libs/observability-*": ["@forge/observability-team"],
+      "apps/api/*": ["@forge/api-team"],
+      "apps/cli/*": ["@forge/cli-team"],
+      ".github/*": ["@forge/devops"],
+      "docker/*": ["@forge/devops"],
+      "k8s/*": ["@forge/devops"],
+      "scripts/*": ["@forge/devops"]
+    }
+  },
+
+  "validation_rules": {
+    "commit_message": {
+      "pattern": "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|release|security|wip)(\\([a-z][a-z0-9\\-]*\\))?(!)?:\\s.{10,}$",
+      "examples": [
+        "feat(tcode): implement semantic search with <8ms latency",
+        "fix(agent): resolve memory leak in orchestrator (FORGE-123)",
+        "perf(bmad): optimize task decomposition - 50% faster",
+        "security(api): patch CVE-2024-1234 in auth module"
+      ]
+    },
+    "body_format": {
+      "require_sections": ["what", "why", "how"],
+      "max_line_length": 100,
+      "min_paragraph_length": 20,
+      "allow_markdown": true,
+      "allow_links": true,
+      "require_references": false
+    },
+    "footer_format": {
+      "allowed_tokens": [
+        "BREAKING CHANGE",
+        "Closes",
+        "Fixes",
+        "Resolves",
+        "See also",
+        "Co-authored-by",
+        "Signed-off-by",
+        "Reviewed-by",
+        "Tested-by",
+        "Approved-by"
+      ]
+    }
+  },
+
+  "statistics": {
+    "enabled": true,
+    "track_validation_time": true,
+    "track_failure_reasons": true,
+    "track_commit_frequency": true,
+    "track_review_time": true,
+    "track_merge_time": true,
+    "weekly_report": true,
+    "monthly_report": true,
+    "dashboard_url": "https://forge-metrics.internal/commits",
+    "export_format": ["json", "csv", "prometheus"],
+    "retention_days": 90
+  },
+
+  "quiet_periods": {
+    "friday_afternoon": {
+      "start": "Friday 3:00 PM",
+      "end": "Monday 9:00 AM",
+      "timezone": "America/New_York",
+      "allowed_types": ["fix", "docs", "security"],
+      "require_approval": true,
+      "message": "⚠️ Deploying during quiet period - emergency fixes only"
+    },
+    "holiday_freeze": {
+      "start": "December 20",
+      "end": "January 3",
+      "timezone": "America/New_York",
+      "allowed_types": ["fix", "security"],
+      "require_executive_approval": true,
+      "message": "🎄 Holiday code freeze - critical fixes only"
+    },
+    "quarterly_planning": {
+      "dates": ["March 28-31", "June 28-30", "September 28-30", "December 28-31"],
+      "allowed_types": ["docs", "chore"],
+      "message": "📊 Quarterly planning period - documentation updates only"
+    }
+  },
+
+  "advanced_features": {
+    "semantic_analysis": {
+      "enabled": true,
+      "check_sentiment": true,
+      "check_clarity": true,
+      "min_clarity_score": 0.7,
+      "suggest_improvements": true
+    },
+    "dependency_analysis": {
+      "enabled": true,
+      "check_circular": true,
+      "check_unused": true,
+      "check_vulnerable": true,
+      "max_dependency_depth": 5
+    },
+    "code_quality_gates": {
+      "enabled": true,
+      "min_coverage": 95,
+      "max_complexity": 10,
+      "max_duplication": 5,
+      "max_tech_debt_hours": 8
+    },
+    "ai_assistance": {
+      "enabled": true,
+      "suggest_commit_message": true,
+      "suggest_reviewers": true,
+      "auto_generate_tests": false,
+      "explain_changes": true
+    },
+    "performance_tracking": {
+      "enabled": true,
+      "benchmark_on_commit": true,
+      "alert_on_regression": true,
+      "regression_threshold": 10,
+      "track_bundle_size": true,
+      "track_memory_usage": true,
+      "track_cpu_usage": true
+    }
+  }
+}

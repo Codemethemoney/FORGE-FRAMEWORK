@@ -1,0 +1,39 @@
+{
+  "name": "@forge/tcode-indexer",
+  "version": "1.0.0",
+  "description": "Advanced symbol indexing for T-Code system",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src tests --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "indexer",
+    "symbols",
+    "ast",
+    "typescript",
+    "tcode"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "typescript": "^5.3.3",
+    "@typescript-eslint/typescript-estree": "^6.21.0",
+    "@typescript-eslint/types": "^6.21.0",
+    "lru-cache": "^10.1.0",
+    "p-limit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.19",
+    "vitest": "^1.2.2",
+    "@vitest/coverage-v8": "^1.2.2",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0"
+  }
+}

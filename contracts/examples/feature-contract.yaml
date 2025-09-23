@@ -1,0 +1,257 @@
+# Example US-A Contract: Feature Implementation
+# This demonstrates a typical feature contract in YAML format
+
+metadata:
+  id: "550e8400-e29b-41d4-a716-446655440001"
+  version: "1.0.0"
+  timestamp: "2024-01-15T10:30:00Z"
+  author:
+    name: "John Developer"
+    email: "john@forgeframework.dev"
+    tcodeUri: "tcode://forge/users/john-developer"
+  status: "proposed"
+  priority: "high"
+  tags:
+    - "feature"
+    - "authentication"
+    - "security"
+  contentHash: "a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456"
+
+intent:
+  problem:
+    summary: "Users cannot authenticate using biometric methods"
+    description: >
+      The current authentication system only supports username/password combinations,
+      which is less secure and less convenient than modern biometric authentication methods.
+      Users have repeatedly requested support for fingerprint and face recognition.
+    currentState: "Only password-based authentication is available"
+    impact: "Reduced security and user experience, potential loss of users to competitors"
+    affectedEntities:
+      - "authentication-service"
+      - "user-management-module"
+      - "mobile-apps"
+  
+  solution:
+    summary: "Implement biometric authentication support for web and mobile platforms"
+    approach: >
+      We will integrate WebAuthn API for web platforms and native biometric APIs for mobile.
+      The implementation will include fingerprint and face recognition support with
+      appropriate fallback mechanisms. A new authentication service endpoint will handle
+      biometric credentials securely.
+    expectedOutcome: >
+      Users will be able to authenticate using their biometric data, improving both
+      security and user experience. Login success rate expected to increase by 30%.
+    alternatives:
+      - "Third-party authentication service integration"
+      - "Hardware token support only"
+      - "SMS-based two-factor authentication"
+    rationale: >
+      Native biometric support provides the best user experience and security balance.
+      It leverages device-level security features and doesn't require additional hardware.
+  
+  metrics:
+    - name: "Login Success Rate"
+      current: "75%"
+      target: "95%"
+      unit: "percentage"
+      measurement: "Analytics dashboard metrics"
+    - name: "Authentication Time"
+      current: 8.5
+      target: 2.0
+      unit: "seconds"
+      measurement: "Performance monitoring tools"
+    - name: "User Adoption"
+      current: "0%"
+      target: "60%"
+      unit: "percentage"
+      measurement: "Feature usage analytics"
+
+scope:
+  included:
+    files:
+      - "src/auth/biometric-handler.ts"
+      - "src/auth/webauthn-integration.ts"
+      - "src/api/auth-endpoints.ts"
+    directories:
+      - "src/auth/"
+      - "src/api/auth/"
+      - "tests/auth/"
+    patterns:
+      - "src/**/*auth*.ts"
+      - "tests/**/*biometric*.test.ts"
+    languages:
+      - "typescript"
+      - "javascript"
+    extensions:
+      - ".ts"
+      - ".tsx"
+      - ".test.ts"
+  
+  excluded:
+    directories:
+      - "node_modules/"
+      - "dist/"
+      - "coverage/"
+    patterns:
+      - "*.config.js"
+      - "*.mock.ts"
+  
+  dependencies:
+    direct: true
+    transitive: false
+    packages:
+      - "@simplewebauthn/server"
+      - "@simplewebauthn/browser"
+      - "react-native-biometrics"
+  
+  maxDepth: 5
+  tcodeRefs:
+    - "tcode://forge/auth/current-implementation"
+    - "tcode://forge/api/auth-spec"
+
+acceptanceCriteria:
+  - id: "biometric-web-support"
+    description: "WebAuthn integration must work on Chrome, Safari, and Firefox"
+    type: "automated"
+    validation:
+      command: "npm run test:e2e:webauthn"
+      expected: "PASS"
+      tolerance: 0
+    required: true
+    weight: 30
+    dependsOn: []
+  
+  - id: "biometric-mobile-support"
+    description: "Native biometric support on iOS and Android platforms"
+    type: "automated"
+    validation:
+      command: "npm run test:mobile:biometric"
+      expected: "PASS"
+      tolerance: 0
+    required: true
+    weight: 30
+    dependsOn: []
+  
+  - id: "fallback-mechanism"
+    description: "Password fallback must work when biometric fails"
+    type: "automated"
+    validation:
+      command: "npm run test:auth:fallback"
+      pattern: "All fallback scenarios passed"
+    required: true
+    weight: 20
+    dependsOn:
+      - "biometric-web-support"
+      - "biometric-mobile-support"
+  
+  - id: "security-audit"
+    description: "Pass security audit with no critical vulnerabilities"
+    type: "automated"
+    validation:
+      command: "npm audit --production"
+      expected: 0
+      tolerance: 0
+    required: true
+    weight: 20
+    dependsOn: []
+
+compliance:
+  linting:
+    eslint:
+      enabled: true
+      configFile: ".eslintrc.json"
+      maxErrors: 0
+      maxWarnings: 5
+    prettier:
+      enabled: true
+      configFile: ".prettierrc.json"
+  
+  coverage:
+    statements: 95
+    branches: 90
+    functions: 95
+    lines: 95
+    enforceOn:
+      - "src/auth/**/*.ts"
+      - "src/api/auth/**/*.ts"
+  
+  security:
+    auditEnabled: true
+    maxCritical: 0
+    maxHigh: 0
+    owaspEnabled: true
+    secretScanEnabled: true
+  
+  performance:
+    maxBuildTime: 60
+    maxBundleSize: 500000
+    maxMemoryUsage: 512
+    maxLatency: 100
+  
+  license:
+    allowed:
+      - "MIT"
+      - "Apache-2.0"
+      - "BSD-3-Clause"
+    forbidden:
+      - "GPL-3.0"
+      - "AGPL-3.0"
+    checkTransitive: true
+
+execution:
+  environment:
+    nodeVersion: ">=18.0.0"
+    variables:
+      NODE_ENV: "test"
+      AUTH_SERVICE_URL: "http://localhost:3000"
+    os:
+      - "linux"
+      - "darwin"
+  
+  preHooks:
+    - name: "Install dependencies"
+      command: "npm ci"
+      continueOnError: false
+    - name: "Build project"
+      command: "npm run build"
+      continueOnError: false
+  
+  postHooks:
+    - name: "Generate coverage report"
+      command: "npm run coverage:report"
+      continueOnError: true
+    - name: "Upload metrics"
+      command: "npm run metrics:upload"
+      continueOnError: true
+  
+  timeout:
+    total: 600
+    test: 120
+    build: 180
+  
+  rollback:
+    enabled: true
+    triggers:
+      - "test-failure"
+      - "build-failure"
+      - "compliance-violation"
+    strategy: "git-revert"
+
+extensions:
+  customMetrics:
+    biometricAccuracy: 99.5
+    falsePositiveRate: 0.001
+    falseNegativeRate: 0.01
+  
+  dependencies:
+    runtime:
+      - "express": "^4.18.0"
+      - "jsonwebtoken": "^9.0.0"
+    dev:
+      - "vitest": "^1.0.0"
+      - "playwright": "^1.40.0"
+  
+  documentation:
+    apiDocs: "docs/api/biometric-auth.md"
+    userGuide: "docs/user/biometric-setup.md"
+    securityNotes: "docs/security/biometric-considerations.md"

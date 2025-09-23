@@ -1,0 +1,40 @@
+{
+  "name": "@forge/usa-contracts",
+  "version": "0.1.0",
+  "description": "US-A Contract Engine - Zero-ambiguity contract system with deterministic validation",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write src/**/*.ts"
+  },
+  "keywords": [
+    "contracts",
+    "validation",
+    "deterministic",
+    "forge",
+    "usa"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "ajv": "^8.16.0",
+    "ajv-formats": "^3.0.1",
+    "js-yaml": "^4.1.0",
+    "minimatch": "^9.0.5",
+    "uuid": "^9.0.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.8",
+    "@vitest/coverage-v8": "^1.3.1",
+    "typescript": "^5.4.0",
+    "vitest": "^1.3.1"
+  }
+}

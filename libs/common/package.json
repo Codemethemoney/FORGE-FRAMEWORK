@@ -1,0 +1,17 @@
+{
+  "name": "@forge/common",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "clean": "rimraf dist tsconfig.tsbuildinfo",
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"(lint placeholder)\"",
+    "test": "echo \"(test placeholder)\""
+  },
+  "dependencies": {}
+}

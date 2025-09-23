@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "[husky] pre-commit: validating JSON on staged package.json files"
+STAGED_PKG_JSON=$(git diff --cached --name-only --diff-filter=ACM | grep -E "(^|/)package\.json$" || true)
+if [ -n "$STAGED_PKG_JSON" ]; then
+  node scripts/validate-json.js $STAGED_PKG_JSON || exit 1
+fi
+
+echo "[husky] pre-commit: running lint-staged"
+pnpm exec lint-staged || exit 1

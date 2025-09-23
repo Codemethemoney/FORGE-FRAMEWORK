@@ -1,0 +1,78 @@
+{
+  "name": "@forge/agent-audit",
+  "version": "1.0.0",
+  "description": "Audit Agent for FORGE Framework - Comprehensive code review, compliance, and quality assurance",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/**/*.ts",
+    "format": "prettier --write src/**/*.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist coverage",
+    "benchmark": "vitest bench",
+    "security:scan": "npm audit && snyk test"
+  },
+  "keywords": [
+    "forge",
+    "agent",
+    "audit",
+    "code-review",
+    "static-analysis",
+    "security",
+    "compliance",
+    "quality-assurance"
+  ],
+  "author": "FORGE Team",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/agent-core": "workspace:*",
+    "@forge/agent-tasks": "workspace:*",
+    "@forge/tcode-core": "workspace:*",
+    "@forge/usa-contracts": "workspace:*",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@typescript-eslint/typescript-estree": "^7.0.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-security": "^2.1.0",
+    "eslint-plugin-sonarjs": "^0.24.0",
+    "typescript": "^5.4.0",
+    "semver": "^7.6.0",
+    "glob": "^10.3.10",
+    "lodash": "^4.17.21",
+    "ajv": "^8.12.0",
+    "js-yaml": "^4.1.0",
+    "marked": "^12.0.0",
+    "node-html-parser": "^6.1.12"
+  },
+  "devDependencies": {
+    "@types/eslint": "^8.56.0",
+    "@types/lodash": "^4.14.202",
+    "@types/node": "^20.11.0",
+    "@types/semver": "^7.5.6",
+    "@types/js-yaml": "^4.0.9",
+    "@vitest/coverage-v8": "^1.2.0",
+    "vitest": "^1.2.0",
+    "prettier": "^3.2.0",
+    "tsx": "^4.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/forge-framework/forge.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}

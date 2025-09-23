@@ -1,0 +1,269 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# FORGE Framework Pre-Commit Hook v2.0
+# Ultra-granular validation with performance tracking
+
+# Exit on any error, undefined variables, and pipe failures
+set -euo pipefail
+
+# Track execution time with microsecond precision
+START_TIME=$(date +%s%N 2>/dev/null || date +%s)
+
+# Color codes for output (with comprehensive terminal detection)
+if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != "dumb" ]; then
+  RED='\033[0;31m'
+  GREEN='\033[0;32m'
+  YELLOW='\033[1;33m'
+  BLUE='\033[0;34m'
+  MAGENTA='\033[0;35m'
+  CYAN='\033[0;36m'
+  BOLD='\033[1m'
+  DIM='\033[2m'
+  NC='\033[0m' # No Color
+else
+  RED=''
+  GREEN=''
+  YELLOW=''
+  BLUE=''
+  MAGENTA=''
+  CYAN=''
+  BOLD=''
+  DIM=''
+  NC=''
+fi
+
+# Performance target (8ms per file)
+PERF_TARGET_MS=8
+
+# Error counter
+ERROR_COUNT=0
+WARNING_COUNT=0
+
+# Function to print with timestamp
+print_step() {
+  local color=$1
+  local message=$2
+  local timestamp=$(date +"%H:%M:%S")
+  printf "${DIM}[${timestamp}]${NC} ${color}${message}${NC}\n"
+}
+
+# Function to check command existence
+command_exists() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+# Header
+printf "${BOLD}${BLUE}╔═══════════════════════════════════════════════════════════════╗${NC}\n"
+printf "${BOLD}${BLUE}║           🚀 FORGE Framework Pre-Commit Validation           ║${NC}\n"
+printf "${BOLD}${BLUE}║                    Performance Target: <${PERF_TARGET_MS}ms                    ║${NC}\n"
+printf "${BOLD}${BLUE}╚═══════════════════════════════════════════════════════════════╝${NC}\n"
+printf "\n"
+
+# Step 1: Validate Node.js version
+print_step "$YELLOW" "🔍 Validating Node.js version..."
+REQUIRED_NODE_VERSION="20.18.0"
+CURRENT_NODE_VERSION=$(node -v | sed 's/v//')
+if [ "$(printf '%s\n' "$REQUIRED_NODE_VERSION" "$CURRENT_NODE_VERSION" | sort -V | head -n1)" != "$REQUIRED_NODE_VERSION" ]; then
+  print_step "$RED" "❌ Node.js version $CURRENT_NODE_VERSION is less than required $REQUIRED_NODE_VERSION"
+  ERROR_COUNT=$((ERROR_COUNT + 1))
+fi
+
+# Step 2: Check pnpm is being used
+print_step "$YELLOW" "🔍 Checking package manager..."
+if [ ! -f "pnpm-lock.yaml" ]; then
+  print_step "$RED" "❌ pnpm-lock.yaml not found. This project uses pnpm."
+  ERROR_COUNT=$((ERROR_COUNT + 1))
+fi
+
+# Step 3: Run lint-staged with parallel execution
+print_step "$YELLOW" "🔍 Running lint-staged (parallel mode)..."
+npx lint-staged --concurrent 4 --relative || {
+  print_step "$RED" "❌ Lint-staged failed. Please fix issues before committing."
+  ERROR_COUNT=$((ERROR_COUNT + 1))
+}
+
+# Step 4: Enhanced TypeScript checking
+print_step "$YELLOW" "📝 Running TypeScript strict mode checks..."
+npx tsc --noEmit --strict --skipLibCheck false --noUnusedLocals --noUnusedParameters || {
+  print_step "$RED" "❌ TypeScript errors found. Please fix before committing."
+  ERROR_COUNT=$((ERROR_COUNT + 1))
+}
+
+# Step 5: Check for circular dependencies
+if command_exists madge; then
+  print_step "$YELLOW" "🔄 Checking for circular dependencies..."
+  npx madge --circular --extensions ts,tsx libs/ apps/ 2>/dev/null || {
+    print_step "$RED" "❌ Circular dependencies detected"
+    ERROR_COUNT=$((ERROR_COUNT + 1))
+  }
+fi
+
+# Step 6: Run tests with coverage threshold check
+print_step "$YELLOW" "🧪 Running tests for changed files..."
+CHANGED_TS_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' | grep -v '\.d\.ts$' | tr '\n' ' ' || true)
+if [ -n "$CHANGED_TS_FILES" ]; then
+  npx jest --bail --findRelatedTests --passWithNoTests --coverage --coverageThreshold='{"global":{"branches":95,"functions":95,"lines":95,"statements":95}}' $CHANGED_TS_FILES || {
+    print_step "$RED" "❌ Tests failed or coverage below 95%. Please fix before committing."
+    ERROR_COUNT=$((ERROR_COUNT + 1))
+  }
+fi
+
+# Step 7: Check for forbidden patterns
+print_step "$YELLOW" "🚫 Checking for forbidden patterns..."
+FORBIDDEN_PATTERNS=(
+  'console\.log'
+  'console\.debug'
+  'debugger'
+  '\.only\('
+  '\.skip\('
+  'any\s*:'
+  '@ts-ignore'
+  '@ts-nocheck'
+  'eslint-disable'
+  'TODO'
+  'FIXME'
+  'XXX'
+  'HACK'
+)
+
+for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
+  MATCHES=$(git diff --cached --name-only --diff-filter=ACM | xargs grep -l "$pattern" 2>/dev/null | grep -v '\.test\.' | grep -v '\.spec\.' || true)
+  if [ -n "$MATCHES" ]; then
+    print_step "$YELLOW" "⚠️  Warning: Pattern '$pattern' found in:"
+    echo "$MATCHES" | sed 's/^/    /'
+    WARNING_COUNT=$((WARNING_COUNT + 1))
+  fi
+done
+
+# Step 8: Security audit
+print_step "$YELLOW" "🔒 Running security checks..."
+
+# Check for hardcoded secrets
+SECRET_PATTERNS=$(git diff --cached --name-only --diff-filter=ACM | xargs grep -E '(password|secret|api[_-]?key|token|credential|auth)\s*[:=]\s*["\'][^"\']+["\']' 2>/dev/null | grep -v '\.test\.' | grep -v '\.spec\.' | grep -v '\.env\.example' | grep -v '\.md$' || true)
+if [ -n "$SECRET_PATTERNS" ]; then
+  print_step "$RED" "❌ Potential hardcoded secrets detected:"
+  echo "$SECRET_PATTERNS" | sed 's/^/    /'
+  ERROR_COUNT=$((ERROR_COUNT + 1))
+fi
+
+# Check npm audit
+if command_exists pnpm; then
+  print_step "$YELLOW" "🔍 Running pnpm audit..."
+  AUDIT_RESULT=$(pnpm audit --audit-level=high 2>&1 || true)
+  if echo "$AUDIT_RESULT" | grep -q "found.*high"; then
+    print_step "$YELLOW" "⚠️  High severity vulnerabilities found. Run 'pnpm audit' for details."
+    WARNING_COUNT=$((WARNING_COUNT + 1))
+  fi
+fi
+
+# Step 9: File size validation
+print_step "$YELLOW" "📦 Validating file sizes..."
+MAX_FILE_SIZE=1048576  # 1MB
+for file in $(git diff --cached --name-only); do
+  if [ -f "$file" ]; then
+    size=$(wc -c < "$file" 2>/dev/null || echo 0)
+    if [ $size -gt $MAX_FILE_SIZE ]; then
+      print_step "$RED" "❌ $file exceeds 1MB limit ($(($size / 1024))KB)"
+      echo "    Consider using Git LFS for large files"
+      ERROR_COUNT=$((ERROR_COUNT + 1))
+    fi
+  fi
+done
+
+# Step 10: Check branch protection
+print_step "$YELLOW" "🌿 Checking branch protection..."
+CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+PROTECTED_BRANCHES=("main" "master" "production" "release")
+for branch in "${PROTECTED_BRANCHES[@]}"; do
+  if [ "$CURRENT_BRANCH" = "$branch" ]; then
+    print_step "$YELLOW" "⚠️  You're committing directly to protected branch: $branch"
+    read -p "    Are you sure you want to continue? (y/N) " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+      exit 1
+    fi
+  fi
+done
+
+# Step 11: Check commit message format (preview)
+print_step "$YELLOW" "💬 Commit message format reminder..."
+printf "${DIM}    Format: <type>(<scope>): <subject>${NC}\n"
+printf "${DIM}    Types: feat, fix, docs, test, perf, refactor, style, chore${NC}\n"
+printf "${DIM}    Example: feat(tcode): add semantic search capability${NC}\n"
+
+# Step 12: Complexity check
+print_step "$YELLOW" "🧠 Checking code complexity..."
+COMPLEX_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' | xargs -I {} sh -c 'npx es-complex --max-complexity 10 {} 2>&1 | grep -q "exceeds" && echo {}' || true)
+if [ -n "$COMPLEX_FILES" ]; then
+  print_step "$YELLOW" "⚠️  High complexity detected in:"
+  echo "$COMPLEX_FILES" | sed 's/^/    /'
+  WARNING_COUNT=$((WARNING_COUNT + 1))
+fi
+
+# Step 13: Documentation check
+print_step "$YELLOW" "📚 Checking documentation..."
+UNDOCUMENTED=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' | xargs grep -l '^export\s\+(class\|function\|interface)' 2>/dev/null | xargs grep -L '/\*\*' 2>/dev/null || true)
+if [ -n "$UNDOCUMENTED" ]; then
+  print_step "$YELLOW" "⚠️  Missing JSDoc documentation in:"
+  echo "$UNDOCUMENTED" | sed 's/^/    /' | head -5
+  WARNING_COUNT=$((WARNING_COUNT + 1))
+fi
+
+# Step 14: License headers check
+print_step "$YELLOW" "📄 Checking license headers..."
+MISSING_LICENSE=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx|js|jsx)$' | xargs grep -L 'Copyright\|License\|SPDX' 2>/dev/null | head -5 || true)
+if [ -n "$MISSING_LICENSE" ]; then
+  print_step "$YELLOW" "⚠️  Missing license headers in some files"
+  WARNING_COUNT=$((WARNING_COUNT + 1))
+fi
+
+# Step 15: Performance metrics
+print_step "$YELLOW" "⚡ Calculating performance metrics..."
+FILE_COUNT=$(git diff --cached --name-only --diff-filter=ACM | wc -l | tr -d ' ')
+if [ "$FILE_COUNT" -gt 0 ]; then
+  END_TIME=$(date +%s%N 2>/dev/null || date +%s)
+  if command -v bc >/dev/null 2>&1; then
+    DURATION_NS=$((END_TIME - START_TIME))
+    DURATION_MS=$(echo "scale=2; $DURATION_NS / 1000000" | bc 2>/dev/null || echo "N/A")
+    if [ "$DURATION_MS" != "N/A" ]; then
+      PER_FILE_MS=$(echo "scale=2; $DURATION_MS / $FILE_COUNT" | bc 2>/dev/null || echo "N/A")
+      print_step "$CYAN" "📊 Performance: ${DURATION_MS}ms total, ${PER_FILE_MS}ms per file"
+      
+      if [ "$PER_FILE_MS" != "N/A" ]; then
+        if (( $(echo "$PER_FILE_MS > $PERF_TARGET_MS" | bc -l 2>/dev/null || echo 0) )); then
+          print_step "$YELLOW" "⚠️  Performance below target (<${PERF_TARGET_MS}ms per file)"
+          WARNING_COUNT=$((WARNING_COUNT + 1))
+        else
+          print_step "$GREEN" "✅ Performance meets target!"
+        fi
+      fi
+    fi
+  fi
+fi
+
+# Final report
+printf "\n"
+printf "${BOLD}${BLUE}╔═══════════════════════════════════════════════════════════════╗${NC}\n"
+printf "${BOLD}${BLUE}║                      VALIDATION SUMMARY                      ║${NC}\n"
+printf "${BOLD}${BLUE}╚═══════════════════════════════════════════════════════════════╝${NC}\n"
+printf "\n"
+
+if [ $ERROR_COUNT -gt 0 ]; then
+  print_step "$RED" "❌ Found $ERROR_COUNT error(s) - commit blocked"
+  print_step "$RED" "Please fix all errors before committing"
+  exit 1
+elif [ $WARNING_COUNT -gt 0 ]; then
+  print_step "$YELLOW" "⚠️  Found $WARNING_COUNT warning(s)"
+  print_step "$GREEN" "✅ Pre-commit validation passed with warnings"
+else
+  print_step "$GREEN" "✅ All pre-commit checks passed perfectly!"
+  print_step "$GREEN" "🎉 Ready to commit - zero issues found"
+fi
+
+printf "\n"
+print_step "$DIM" "Hook version: 2.0 | Files checked: $FILE_COUNT"
+printf "${BOLD}${BLUE}═══════════════════════════════════════════════════════════════${NC}\n"
+
+# Exit successfully if no errors
+exit 0

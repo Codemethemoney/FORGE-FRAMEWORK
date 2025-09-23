@@ -1,0 +1,283 @@
+{
+  "extends": ["@commitlint/config-conventional"],
+  "rules": {
+    "type-enum": [
+      2,
+      "always",
+      [
+        "feat",
+        "fix",
+        "docs",
+        "style",
+        "refactor",
+        "perf",
+        "test",
+        "build",
+        "ci",
+        "chore",
+        "revert",
+        "wip",
+        "release"
+      ]
+    ],
+    "scope-enum": [
+      1,
+      "always",
+      [
+        "tcode",
+        "tcode-core",
+        "tcode-indexer",
+        "tcode-retrieval",
+        "usa-contracts",
+        "usa-validator",
+        "agent-core",
+        "agent-orchestrator",
+        "agent-developer",
+        "agent-test",
+        "agent-audit",
+        "agent-patent",
+        "bmad",
+        "bmad-core",
+        "ml",
+        "ml-core",
+        "observability",
+        "production",
+        "api",
+        "worker",
+        "cli",
+        "infra",
+        "docker",
+        "k8s",
+        "ci",
+        "deps",
+        "security",
+        "performance",
+        "docs",
+        "config",
+        "scripts",
+        "tests",
+        "*"
+      ]
+    ],
+    "subject-case": [
+      2,
+      "always",
+      ["lower-case", "sentence-case"]
+    ],
+    "subject-full-stop": [2, "never", "."],
+    "subject-empty": [2, "never"],
+    "subject-min-length": [2, "always", 10],
+    "subject-max-length": [2, "always", 72],
+    "type-empty": [2, "never"],
+    "scope-empty": [0],
+    "scope-case": [2, "always", "kebab-case"],
+    "scope-max-length": [2, "always", 30],
+    "body-max-line-length": [2, "always", 100],
+    "body-min-length": [1, "always", 20],
+    "body-leading-blank": [2, "always"],
+    "body-case": [0],
+    "header-max-length": [2, "always", 100],
+    "header-trim": [2, "always"],
+    "footer-leading-blank": [2, "always"],
+    "footer-max-line-length": [2, "always", 100],
+    "signed-off-by": [0],
+    "references-empty": [1, "never"]
+  },
+  "parserPreset": {
+    "parserOpts": {
+      "headerPattern": "^(\\w+)(?:\\(([\\w\\-,\\/\\*]+)\\))?:\\s(.+)$",
+      "headerCorrespondence": ["type", "scope", "subject"],
+      "referenceActions": [
+        "close",
+        "closes",
+        "closed",
+        "fix",
+        "fixes",
+        "fixed",
+        "resolve",
+        "resolves",
+        "resolved",
+        "ref",
+        "refs",
+        "reference",
+        "references",
+        "addresses",
+        "relates",
+        "related",
+        "implements",
+        "forge"
+      ],
+      "noteKeywords": ["BREAKING CHANGE", "BREAKING-CHANGE", "DEPRECATED", "SECURITY"],
+      "revertPattern": "^revert:\\s([\\s\\S]+?)\\s*This reverts commit (\\w+)",
+      "revertCorrespondence": ["header", "hash"],
+      "issuePrefixes": ["FORGE-", "#", "GH-"]
+    }
+  },
+  "prompt": {
+    "settings": {
+      "enableMultipleScopes": true,
+      "scopeEnumSeparator": ",",
+      "breakingChangePrefix": "🚨 ",
+      "closedIssuePrefix": "✅ "
+    },
+    "messages": {
+      "type": "Select the type of change you're committing:",
+      "scope": "What is the scope of this change (e.g. tcode, agents, ml):",
+      "customScope": "Enter custom scope:",
+      "subject": "Write a short, imperative tense description of the change:",
+      "body": "Provide a longer description of the change (optional). Use '|' to break new line:",
+      "breaking": "List any BREAKING CHANGES (optional):",
+      "footer": "List any ISSUES CLOSED by this change (optional). E.g.: FORGE-123, #31:",
+      "confirmCommit": "Are you sure you want to proceed with the commit above?"
+    },
+    "questions": {
+      "type": {
+        "description": "Select the type of change you're committing",
+        "enum": {
+          "feat": {
+            "description": "A new feature (MINOR version bump)",
+            "title": "Features",
+            "emoji": "✨"
+          },
+          "fix": {
+            "description": "A bug fix (PATCH version bump)",
+            "title": "Bug Fixes",
+            "emoji": "🐛"
+          },
+          "docs": {
+            "description": "Documentation only changes",
+            "title": "Documentation",
+            "emoji": "📚"
+          },
+          "style": {
+            "description": "Formatting, missing semi-colons, etc; no code change",
+            "title": "Styles",
+            "emoji": "💎"
+          },
+          "refactor": {
+            "description": "Code change that neither fixes a bug nor adds a feature",
+            "title": "Code Refactoring",
+            "emoji": "📦"
+          },
+          "perf": {
+            "description": "Code change that improves performance (<8ms target)",
+            "title": "Performance",
+            "emoji": "🚀"
+          },
+          "test": {
+            "description": "Adding missing tests or correcting existing tests (>95% coverage)",
+            "title": "Tests",
+            "emoji": "🧪"
+          },
+          "build": {
+            "description": "Changes that affect the build system or dependencies",
+            "title": "Builds",
+            "emoji": "🛠"
+          },
+          "ci": {
+            "description": "CI/CD configuration files and scripts",
+            "title": "Continuous Integration",
+            "emoji": "⚙️"
+          },
+          "chore": {
+            "description": "Other changes that don't modify src or test files",
+            "title": "Chores",
+            "emoji": "♻️"
+          },
+          "revert": {
+            "description": "Reverts a previous commit",
+            "title": "Reverts",
+            "emoji": "🗑"
+          },
+          "wip": {
+            "description": "Work in progress (should not be in main branch)",
+            "title": "WIP",
+            "emoji": "🚧"
+          },
+          "release": {
+            "description": "Release/Version tags",
+            "title": "Release",
+            "emoji": "🔖"
+          }
+        }
+      },
+      "scope": {
+        "description": "What is the scope of this change (select or enter custom)",
+        "enum": {
+          "tcode": {
+            "description": "T-Code content-addressable system",
+            "title": "T-Code System"
+          },
+          "usa-contracts": {
+            "description": "US-A Contract Engine & validation",
+            "title": "US-A Contracts"
+          },
+          "bmad": {
+            "description": "B-Mad task decomposition system",
+            "title": "B-Mad Integration"
+          },
+          "agent-core": {
+            "description": "Core agent framework",
+            "title": "Agent Core"
+          },
+          "agent-orchestrator": {
+            "description": "Orchestrator agent",
+            "title": "Orchestrator"
+          },
+          "agent-developer": {
+            "description": "Developer agent",
+            "title": "Developer Agent"
+          },
+          "agent-test": {
+            "description": "Test agent",
+            "title": "Test Agent"
+          },
+          "agent-audit": {
+            "description": "Audit agent",
+            "title": "Audit Agent"
+          },
+          "ml": {
+            "description": "Machine learning components",
+            "title": "ML Components"
+          },
+          "observability": {
+            "description": "Monitoring, telemetry, and observability",
+            "title": "Observability"
+          },
+          "api": {
+            "description": "API application",
+            "title": "API"
+          },
+          "cli": {
+            "description": "CLI application",
+            "title": "CLI"
+          },
+          "infra": {
+            "description": "Infrastructure and deployment",
+            "title": "Infrastructure"
+          },
+          "security": {
+            "description": "Security-related changes",
+            "title": "Security"
+          },
+          "performance": {
+            "description": "Performance optimizations",
+            "title": "Performance"
+          },
+          "deps": {
+            "description": "Dependency updates",
+            "title": "Dependencies"
+          }
+        }
+      }
+    }
+  },
+  "ignores": [
+    {
+      "type": "chore",
+      "scope": "release"
+    }
+  ],
+  "defaultIgnores": true,
+  "helpUrl": "https://github.com/forge-framework/forge/blob/main/docs/commit-conventions.md"
+}

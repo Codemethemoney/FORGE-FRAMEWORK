@@ -1,0 +1,323 @@
+{
+  "id": "app-deployment-001",
+  "name": "example-app",
+  "version": "2.1.0",
+  "strategy": "canary",
+  "environment": "production",
+  "replicas": 5,
+  
+  "target": {
+    "type": "kubernetes",
+    "namespace": "production",
+    "cluster": "prod-cluster-us-east-1",
+    "region": "us-east-1",
+    "ingress": {
+      "enabled": true,
+      "host": "app.example.com",
+      "tls": true,
+      "annotations": {
+        "kubernetes.io/ingress.class": "nginx",
+        "cert-manager.io/cluster-issuer": "letsencrypt-prod"
+      }
+    }
+  },
+
+  "canary": {
+    "initialPercentage": 5,
+    "incrementPercentage": 10,
+    "intervalMs": 300000,
+    "maxDuration": 3600000,
+    "successThreshold": {
+      "errorRate": 0.5,
+      "latencyP99": 200,
+      "successRate": 99.5
+    },
+    "autoPromote": true,
+    "analysis": {
+      "provider": "prometheus",
+      "queries": {
+        "errorRate": "rate(http_requests_total{status=~\"5..\"}[5m])",
+        "latency": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))",
+        "successRate": "sum(rate(http_requests_total{status!~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100"
+      }
+    }
+  },
+
+  "resources": {
+    "requests": {
+      "cpu": "500m",
+      "memory": "512Mi"
+    },
+    "limits": {
+      "cpu": "2000m",
+      "memory": "2Gi"
+    }
+  },
+
+  "autoscaling": {
+    "enabled": true,
+    "minReplicas": 3,
+    "maxReplicas": 10,
+    "targetCPUUtilizationPercentage": 70,
+    "targetMemoryUtilizationPercentage": 80
+  },
+
+  "healthCheck": {
+    "type": "http",
+    "endpoint": "app.example.com",
+    "port": 443,
+    "path": "/health",
+    "interval": 30000,
+    "timeout": 5000,
+    "retries": 3,
+    "headers": {
+      "X-Health-Check": "true"
+    }
+  },
+
+  "livenessProbe": {
+    "httpGet": {
+      "path": "/health/live",
+      "port": 8080
+    },
+    "initialDelaySeconds": 30,
+    "periodSeconds": 10,
+    "timeoutSeconds": 5,
+    "failureThreshold": 3
+  },
+
+  "readinessProbe": {
+    "httpGet": {
+      "path": "/health/ready",
+      "port": 8080
+    },
+    "initialDelaySeconds": 10,
+    "periodSeconds": 5,
+    "timeoutSeconds": 3,
+    "successThreshold": 1,
+    "failureThreshold": 3
+  },
+
+  "rollback": {
+    "autoRollback": true,
+    "strategy": "gradual",
+    "maxRevisions": 10,
+    "verification": {
+      "enabled": true,
+      "tests": [
+        {
+          "type": "smoke",
+          "endpoint": "/smoke",
+          "timeout": 10000
+        },
+        {
+          "type": "functional",
+          "endpoint": "/functional",
+          "timeout": 30000
+        }
+      ]
+    }
+  },
+
+  "secrets": {
+    "database": {
+      "name": "db-credentials",
+      "keys": ["username", "password", "host", "port"]
+    },
+    "api": {
+      "name": "api-keys",
+      "keys": ["key", "secret"]
+    }
+  },
+
+  "configMaps": {
+    "app-config": {
+      "data": {
+        "LOG_LEVEL": "info",
+        "CACHE_TTL": "3600",
+        "MAX_CONNECTIONS": "100"
+      }
+    }
+  },
+
+  "volumes": [
+    {
+      "name": "cache",
+      "emptyDir": {
+        "sizeLimit": "1Gi"
+      }
+    },
+    {
+      "name": "config",
+      "configMap": {
+        "name": "app-config"
+      }
+    }
+  ],
+
+  "volumeMounts": [
+    {
+      "name": "cache",
+      "mountPath": "/app/cache"
+    },
+    {
+      "name": "config",
+      "mountPath": "/app/config"
+    }
+  ],
+
+  "monitoring": {
+    "enabled": true,
+    "metrics": {
+      "path": "/metrics",
+      "port": 9090,
+      "interval": "30s"
+    },
+    "dashboard": {
+      "enabled": true,
+      "grafana": {
+        "folder": "production",
+        "tags": ["app", "production", "canary"]
+      }
+    },
+    "alerts": [
+      {
+        "name": "high-error-rate",
+        "condition": "errorRate > 1",
+        "duration": "5m",
+        "severity": "critical"
+      },
+      {
+        "name": "high-latency",
+        "condition": "latencyP99 > 500",
+        "duration": "10m",
+        "severity": "warning"
+      }
+    ]
+  },
+
+  "preDeployment": {
+    "hooks": [
+      {
+        "name": "database-migration",
+        "image": "migrate/migrate",
+        "command": ["migrate", "up"],
+        "timeout": 300000
+      },
+      {
+        "name": "cache-warmup",
+        "image": "app:2.1.0",
+        "command": ["./scripts/warmup.sh"],
+        "timeout": 60000
+      }
+    ]
+  },
+
+  "postDeployment": {
+    "hooks": [
+      {
+        "name": "smoke-tests",
+        "image": "app-tests:latest",
+        "command": ["npm", "run", "test:smoke"],
+        "timeout": 120000
+      },
+      {
+        "name": "notify-team",
+        "image": "curlimages/curl",
+        "command": ["curl", "-X", "POST", "${SLACK_WEBHOOK}", "-d", "{\"text\": \"Deployment completed\"}"],
+        "timeout": 10000
+      }
+    ]
+  },
+
+  "serviceAccount": "app-service-account",
+  
+  "annotations": {
+    "deployment.kubernetes.io/revision": "42",
+    "app.example.com/team": "platform",
+    "app.example.com/cost-center": "engineering"
+  },
+
+  "labels": {
+    "app": "example-app",
+    "version": "2.1.0",
+    "environment": "production",
+    "team": "platform",
+    "managed-by": "forge-cicd"
+  },
+
+  "affinity": {
+    "podAntiAffinity": {
+      "preferredDuringSchedulingIgnoredDuringExecution": [
+        {
+          "weight": 100,
+          "podAffinityTerm": {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "app",
+                  "operator": "In",
+                  "values": ["example-app"]
+                }
+              ]
+            },
+            "topologyKey": "kubernetes.io/hostname"
+          }
+        }
+      ]
+    }
+  },
+
+  "tolerations": [
+    {
+      "key": "dedicated",
+      "operator": "Equal",
+      "value": "production",
+      "effect": "NoSchedule"
+    }
+  ],
+
+  "priorityClassName": "high-priority",
+
+  "networkPolicy": {
+    "enabled": true,
+    "ingress": [
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "name": "ingress-nginx"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "protocol": "TCP",
+            "port": 8080
+          }
+        ]
+      }
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "name": "database"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "protocol": "TCP",
+            "port": 5432
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "lib": ["ES2023"],
+    "target": "ES2022",
+    "module": "commonjs",
+    "types": ["node", "jest"],
+    "paths": {
+      "@forge/bmad-validator": ["./src"],
+      "@forge/bmad-core": ["../bmad-core/src"],
+      "@forge/usa-contracts": ["../usa-contracts/src"],
+      "@forge/agent-core": ["../agent-core/src"],
+      "@forge/tcode-core": ["../tcode-core/src"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "tests",
+    "benchmarks"
+  ]
+}

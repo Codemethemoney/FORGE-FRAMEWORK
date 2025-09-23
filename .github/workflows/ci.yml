@@ -1,0 +1,1155 @@
+name: 🚀 FORGE Framework Ultra-Granular CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop, 'release/*', 'hotfix/*']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.vscode/**'
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '0 0 * * *'  # Daily security scan
+  workflow_dispatch:
+    inputs:
+      deploy_env:
+        description: 'Environment to deploy to'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - canary
+          - production
+      skip_tests:
+        description: 'Skip test suite (emergency only)'
+        required: false
+        default: false
+        type: boolean
+      force_deploy:
+        description: 'Force deployment without approvals'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  # Environment Configuration
+  NODE_VERSION: '20.x'
+  PNPM_VERSION: '8.15.0'
+  REGISTRY_URL: ghcr.io
+  IMAGE_NAME: forge-framework
+  DOCKER_BUILDKIT: 1
+  COMPOSE_DOCKER_CLI_BUILD: 1
+
+  # FORGE Framework Specific
+  FORGE_CI_VERSION: '1.0.0'
+  TCODE_LATENCY_THRESHOLD_MS: 8
+  USA_CONTRACT_ENFORCEMENT: strict
+  BMAD_MAX_DEPTH: 5
+  AGENT_TIMEOUT_SEC: 300
+  ML_MODEL_VERSION: 'v1.2.0'
+
+  # Security
+  SECURITY_SCAN_LEVEL: 'critical'
+  DEPENDENCY_CHECK_VERSION: '9.0.0'
+
+  # Performance
+  BENCHMARK_REGRESSION_THRESHOLD: 0.1
+  MEMORY_LIMIT_MB: 4096
+  CPU_LIMIT: 2
+
+# Prevent multiple runs on same branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/production' }}
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+  id-token: write
+  pull-requests: write
+  issues: write
+  actions: read
+
+jobs:
+  # ============================================================================
+  # PHASE 0: FOUNDATION & VALIDATION
+  # ============================================================================
+  foundation:
+    name: 🏗️ Foundation & US-A Contract Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      cache-key: ${{ steps.cache-key.outputs.key }}
+      affected-libs: ${{ steps.affected.outputs.libs }}
+      affected-apps: ${{ steps.affected.outputs.apps }}
+      affected-agents: ${{ steps.affected.outputs.agents }}
+      should-deploy: ${{ steps.deploy-check.outputs.should-deploy }}
+      version-bump: ${{ steps.version.outputs.bump }}
+      contract-hash: ${{ steps.contract.outputs.hash }}
+      provenance-signature: ${{ steps.provenance.outputs.signature }}
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          submodules: recursive
+
+      - name: 🔐 Setup GPG for Provenance
+        run: |
+          echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --import
+          git config --global user.signingkey ${{ secrets.GPG_KEY_ID }}
+          git config --global commit.gpgsign true
+
+      - name: 📋 US-A Contract Validation
+        id: contract
+        run: |
+          echo "🔍 Validating US-A contracts..."
+
+          # Load contract definitions
+          CONTRACTS=$(find . -name "*.usa-contract.yaml" -type f)
+
+          for contract in $CONTRACTS; do
+            echo "Validating: $contract"
+
+            # Validate contract schema
+            npx ajv validate -s schemas/usa-contract.schema.json -d "$contract" || exit 1
+
+            # Check scope boundaries
+            SCOPE=$(yq eval '.scope.boundary.maxComplexity' "$contract")
+            if [ "$SCOPE" -gt 50 ]; then
+              echo "❌ Contract complexity exceeds threshold: $SCOPE"
+              exit 1
+            fi
+
+            # Validate compliance rules
+            LINT_ENABLED=$(yq eval '.compliance.linting.enabled' "$contract")
+            if [ "$LINT_ENABLED" != "true" ]; then
+              echo "❌ Linting must be enabled in all contracts"
+              exit 1
+            fi
+          done
+
+          # Generate contract hash
+          CONTRACT_HASH=$(find . -name "*.usa-contract.yaml" -type f -exec sha256sum {} \; | sha256sum | cut -d' ' -f1)
+          echo "hash=$CONTRACT_HASH" >> $GITHUB_OUTPUT
+          echo "✅ All contracts validated. Hash: $CONTRACT_HASH"
+
+      - name: 🔍 T-Code Symbol Indexing
+        run: |
+          echo "🔤 Indexing T-Code symbols..."
+
+          # Generate symbol index
+          npx ts-node scripts/tcode-indexer.ts \
+            --source ./libs \
+            --output .tcode-index.json \
+            --include-tests false
+
+          # Validate index integrity
+          INDEX_SIZE=$(stat -c%s .tcode-index.json)
+          if [ "$INDEX_SIZE" -lt 1000 ]; then
+            echo "❌ T-Code index appears corrupted"
+            exit 1
+          fi
+
+          echo "✅ T-Code index generated: $(jq '.symbols | length' .tcode-index.json) symbols"
+
+      - name: 🤖 Agent Detection
+        id: affected
+        run: |
+          # Enhanced affected detection with agent awareness
+          CHANGED_FILES=$(git diff --name-only origin/main...HEAD || echo "")
+
+          # Detect affected libraries
+          AFFECTED_LIBS=""
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/tcode")" ] && AFFECTED_LIBS="$AFFECTED_LIBS tcode"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/usa-contracts")" ] && AFFECTED_LIBS="$AFFECTED_LIBS usa-contracts"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/bmad")" ] && AFFECTED_LIBS="$AFFECTED_LIBS bmad"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/ml")" ] && AFFECTED_LIBS="$AFFECTED_LIBS ml-core"
+
+          # Detect affected agents
+          AFFECTED_AGENTS=""
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/agent-orchestrator")" ] && AFFECTED_AGENTS="$AFFECTED_AGENTS orchestrator"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/agent-developer")" ] && AFFECTED_AGENTS="$AFFECTED_AGENTS developer"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/agent-test")" ] && AFFECTED_AGENTS="$AFFECTED_AGENTS test"
+          [ -n "$(echo "$CHANGED_FILES" | grep "libs/agent-audit")" ] && AFFECTED_AGENTS="$AFFECTED_AGENTS audit"
+
+          # Detect affected apps
+          AFFECTED_APPS=""
+          [ -n "$(echo "$CHANGED_FILES" | grep "apps/")" ] && AFFECTED_APPS=$(echo "$CHANGED_FILES" | grep "apps/" | cut -d'/' -f2 | sort -u | tr '\n' ' ')
+
+          echo "libs=$AFFECTED_LIBS" >> $GITHUB_OUTPUT
+          echo "apps=$AFFECTED_APPS" >> $GITHUB_OUTPUT
+          echo "agents=$AFFECTED_AGENTS" >> $GITHUB_OUTPUT
+
+      - name: 🔏 Generate Provenance Signature
+        id: provenance
+        run: |
+          # Create provenance record
+          PROVENANCE_DATA=$(cat <<EOF
+          {
+            "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+            "commit": "${{ github.sha }}",
+            "author": "${{ github.actor }}",
+            "ref": "${{ github.ref }}",
+            "contract_hash": "${{ steps.contract.outputs.hash }}",
+            "workflow_run": "${{ github.run_id }}"
+          }
+          EOF
+          )
+
+          # Sign provenance
+          echo "$PROVENANCE_DATA" | gpg --armor --detach-sign > provenance.sig
+          SIGNATURE=$(base64 -w0 provenance.sig)
+          echo "signature=$SIGNATURE" >> $GITHUB_OUTPUT
+          echo "✅ Provenance signature generated"
+
+  # ============================================================================
+  # PHASE 1: T-CODE SYSTEM VALIDATION
+  # ============================================================================
+  tcode-validation:
+    name: 🔤 T-Code System Validation
+    runs-on: ubuntu-latest
+    needs: foundation
+    timeout-minutes: 15
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: ⚡ T-Code Performance Gates
+        run: |
+          echo "⚡ Running T-Code performance benchmarks..."
+
+          # Run benchmarks
+          pnpm benchmark:tcode --json > tcode-benchmarks.json
+
+          # Check retrieval latency
+          RETRIEVAL_P99=$(jq '.retrieval.p99' tcode-benchmarks.json)
+          if (( $(echo "$RETRIEVAL_P99 > $TCODE_LATENCY_THRESHOLD_MS" | bc -l) )); then
+            echo "❌ T-Code retrieval latency exceeds threshold: ${RETRIEVAL_P99}ms > ${TCODE_LATENCY_THRESHOLD_MS}ms"
+            exit 1
+          fi
+
+          # Check indexing performance
+          INDEXING_RATE=$(jq '.indexing.symbolsPerSecond' tcode-benchmarks.json)
+          if (( $(echo "$INDEXING_RATE < 1000" | bc -l) )); then
+            echo "❌ T-Code indexing rate below threshold: ${INDEXING_RATE} symbols/sec"
+            exit 1
+          fi
+
+          echo "✅ T-Code performance gates passed"
+
+      - name: 🔐 Provenance Chain Validation
+        run: |
+          echo "🔗 Validating provenance chain..."
+
+          # Test provenance system
+          pnpm test:provenance
+
+          # Verify cryptographic signatures
+          CHAIN_VALID=$(npx ts-node scripts/verify-provenance-chain.ts)
+          if [ "$CHAIN_VALID" != "true" ]; then
+            echo "❌ Provenance chain validation failed"
+            exit 1
+          fi
+
+          echo "✅ Provenance chain validated"
+
+  # ============================================================================
+  # PHASE 2: US-A CONTRACT ENGINE
+  # ============================================================================
+  usa-contract-engine:
+    name: 📋 US-A Contract Engine
+    runs-on: ubuntu-latest
+    needs: foundation
+    timeout-minutes: 10
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: 📝 Contract Scope Analysis
+        run: |
+          echo "🔍 Analyzing contract scopes..."
+
+          # Analyze git diff against contracts
+          DIFF_ANALYSIS=$(npx ts-node scripts/analyze-diff-scope.ts \
+            --base origin/main \
+            --head HEAD \
+            --contracts ./contracts)
+
+          # Check if changes are within scope
+          VIOLATIONS=$(echo "$DIFF_ANALYSIS" | jq '.violations | length')
+          if [ "$VIOLATIONS" -gt 0 ]; then
+            echo "❌ Contract scope violations detected:"
+            echo "$DIFF_ANALYSIS" | jq '.violations'
+            exit 1
+          fi
+
+          echo "✅ All changes within contract scope"
+
+      - name: 🚪 CI Scope Gate
+        run: |
+          echo "🚪 Enforcing CI Scope Gate..."
+
+          # Run scope gate validation
+          npx ts-node scripts/ci-scope-gate.ts \
+            --strict \
+            --rollback-on-violation \
+            --report scope-gate-report.json
+
+          # Upload gate report
+          echo "📊 Scope Gate Report:"
+          cat scope-gate-report.json | jq '.'
+
+  # ============================================================================
+  # PHASE 3: AGENT FRAMEWORK TESTING
+  # ============================================================================
+  agent-framework:
+    name: 🤖 Agent Framework Validation
+    runs-on: ubuntu-latest
+    needs: [foundation, tcode-validation, usa-contract-engine]
+    if: contains(needs.foundation.outputs.affected-agents, 'orchestrator') || contains(needs.foundation.outputs.affected-agents, 'developer')
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        agent: [orchestrator, developer, test, audit, patent]
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: 🤖 Test ${{ matrix.agent }} Agent
+        run: |
+          echo "🧪 Testing ${{ matrix.agent }} agent..."
+
+          # Run agent-specific tests
+          pnpm test:agent:${{ matrix.agent }}
+
+          # Test agent coordination
+          if [ "${{ matrix.agent }}" = "orchestrator" ]; then
+            pnpm test:agent:coordination
+          fi
+
+          # Test token windowing for developer agent
+          if [ "${{ matrix.agent }}" = "developer" ]; then
+            pnpm test:agent:token-window
+          fi
+
+      - name: 📊 Agent Performance Metrics
+        run: |
+          # Measure agent response times
+          AGENT_METRICS=$(pnpm benchmark:agent:${{ matrix.agent }} --json)
+
+          # Validate performance
+          RESPONSE_TIME=$(echo "$AGENT_METRICS" | jq '.responseTime.p99')
+          if (( $(echo "$RESPONSE_TIME > $AGENT_TIMEOUT_SEC * 1000" | bc -l) )); then
+            echo "❌ Agent response time exceeds timeout: ${RESPONSE_TIME}ms"
+            exit 1
+          fi
+
+  # ============================================================================
+  # PHASE 4: B-MAD INTEGRATION
+  # ============================================================================
+  bmad-integration:
+    name: 🔄 B-Mad Task Decomposition
+    runs-on: ubuntu-latest
+    needs: [foundation, agent-framework]
+    timeout-minutes: 15
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: 🔄 B-Mad Decomposition Tests
+        run: |
+          echo "🔄 Testing B-Mad decomposition..."
+
+          # Test multi-level decomposition
+          pnpm test:bmad:decomposition
+
+          # Test task-to-contract mapping
+          pnpm test:bmad:mapping
+
+          # Test recursive validation
+          pnpm test:bmad:validation
+
+          # Test rollup aggregation
+          pnpm test:bmad:aggregation
+
+      - name: 📈 B-Mad Depth Analysis
+        run: |
+          # Analyze decomposition depth
+          DEPTH_ANALYSIS=$(npx ts-node scripts/analyze-bmad-depth.ts)
+          MAX_DEPTH=$(echo "$DEPTH_ANALYSIS" | jq '.maxDepth')
+
+          if [ "$MAX_DEPTH" -gt "$BMAD_MAX_DEPTH" ]; then
+            echo "❌ B-Mad decomposition exceeds max depth: $MAX_DEPTH > $BMAD_MAX_DEPTH"
+            exit 1
+          fi
+
+  # ============================================================================
+  # TESTING MATRIX WITH MUTATION TESTING
+  # ============================================================================
+  test-suite:
+    name: 🧪 Comprehensive Test Suite
+    runs-on: ${{ matrix.os }}
+    needs: [foundation, tcode-validation, usa-contract-engine]
+    if: github.event.inputs.skip_tests != 'true'
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: ['18.x', '20.x', '21.x']
+        test-type: [unit, integration, e2e, mutation]
+        include:
+          - os: ubuntu-latest
+            node-version: '20.x'
+            test-type: unit
+            coverage: true
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_USER: test_user
+          POSTGRES_DB: forge_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+        env:
+          discovery.type: single-node
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+          xpack.security.enabled: false
+        options: >-
+          --health-cmd "curl -f http://localhost:9200/_cluster/health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 9200:9200
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ matrix.node-version }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: 🏗️ Build FORGE Libraries
+        run: |
+          pnpm build:libs --filter @forge/tcode-core
+          pnpm build:libs --filter @forge/usa-contracts
+          pnpm build:libs --filter @forge/agent-core
+          pnpm build:libs --filter @forge/bmad-core
+
+      - name: 🧪 Run Unit Tests
+        if: matrix.test-type == 'unit'
+        run: |
+          pnpm test:unit --coverage=${{ matrix.coverage || false }}
+        env:
+          NODE_ENV: test
+          FORGE_TEST_MODE: deterministic
+
+      - name: 🔗 Run Integration Tests
+        if: matrix.test-type == 'integration'
+        run: |
+          pnpm test:integration
+        env:
+          DATABASE_URL: postgres://test_user:test_password@localhost:5432/forge_test
+          REDIS_URL: redis://localhost:6379
+          ELASTICSEARCH_URL: http://localhost:9200
+
+      - name: 🌐 Run E2E Tests
+        if: matrix.test-type == 'e2e'
+        run: |
+          pnpm test:e2e
+
+      - name: 🧬 Run Mutation Tests
+        if: matrix.test-type == 'mutation' && matrix.os == 'ubuntu-latest'
+        run: |
+          echo "🧬 Running Stryker mutation testing..."
+          pnpm test:mutation
+
+          # Check mutation score
+          MUTATION_SCORE=$(jq '.mutationScore' stryker-report.json)
+          if (( $(echo "$MUTATION_SCORE < 80" | bc -l) )); then
+            echo "⚠️ Mutation score below threshold: ${MUTATION_SCORE}%"
+          fi
+
+      - name: 📊 Upload Coverage
+        if: matrix.coverage
+        uses: codecov/codecov-action@v3
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage/lcov.info
+          flags: ${{ matrix.test-type }}
+          name: forge-coverage
+
+  # ============================================================================
+  # CHAOS ENGINEERING
+  # ============================================================================
+  chaos-testing:
+    name: 🌪️ Chaos Engineering
+    runs-on: ubuntu-latest
+    needs: [test-suite]
+    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[chaos]')
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Chaos Environment
+        run: |
+          # Install Chaos Mesh or Litmus
+          curl -sSL https://mirrors.chaos-mesh.org/v2.6.2/install.sh | bash
+
+      - name: 💥 Network Chaos
+        run: |
+          echo "🌐 Injecting network failures..."
+          kubectl apply -f chaos/network-delay.yaml
+          sleep 30
+          pnpm test:resilience:network
+
+      - name: 💾 Storage Chaos
+        run: |
+          echo "💾 Simulating storage failures..."
+          kubectl apply -f chaos/disk-failure.yaml
+          sleep 30
+          pnpm test:resilience:storage
+
+      - name: 🧠 Memory Chaos
+        run: |
+          echo "🧠 Testing memory pressure..."
+          kubectl apply -f chaos/memory-stress.yaml
+          sleep 30
+          pnpm test:resilience:memory
+
+  # ============================================================================
+  # SECURITY & COMPLIANCE
+  # ============================================================================
+  security-compliance:
+    name: 🔒 Security & Compliance
+    runs-on: ubuntu-latest
+    needs: foundation
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔐 Secret Scanning
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.before }}
+          head: ${{ github.event.after }}
+          extra_args: --debug --only-verified
+
+      - name: 🛡️ SAST with Semgrep
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >-
+            p/security-audit
+            p/secrets
+            p/owasp-top-ten
+            p/typescript
+            p/nodejs
+
+      - name: 📋 License Compliance
+        run: |
+          echo "📋 Checking license compliance..."
+          npx license-checker --production --summary --failOn "GPL;AGPL;LGPL"
+
+      - name: 🔍 Dependency Audit
+        run: |
+          # Audit with multiple tools
+          pnpm audit --audit-level moderate
+          npx snyk test --severity-threshold=high
+          npx npm-check-updates --doctor
+
+      - name: 🏛️ GDPR Compliance Check
+        run: |
+          echo "🏛️ Validating GDPR compliance..."
+          npx ts-node scripts/gdpr-compliance-check.ts
+
+  # ============================================================================
+  # PERFORMANCE & BENCHMARKS
+  # ============================================================================
+  performance:
+    name: ⚡ Performance & Benchmarks
+    runs-on: ubuntu-latest
+    needs: [test-suite]
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Performance Environment
+        uses: ./.github/actions/setup-forge
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+
+      - name: ⚡ Core Performance Benchmarks
+        run: |
+          # Run all benchmarks
+          pnpm benchmark:all --json > benchmarks.json
+
+          # Check for regressions
+          npx ts-node scripts/check-performance-regression.ts \
+            --current benchmarks.json \
+            --baseline .benchmarks/baseline.json \
+            --threshold ${{ env.BENCHMARK_REGRESSION_THRESHOLD }}
+
+      - name: 📊 Memory Profiling
+        run: |
+          echo "📊 Profiling memory usage..."
+          node --expose-gc --max-old-space-size=${{ env.MEMORY_LIMIT_MB }} \
+            scripts/memory-profile.js
+
+      - name: 🔥 Load Testing
+        run: |
+          echo "🔥 Running load tests..."
+          npx artillery run tests/load/api-stress.yml
+          npx artillery report --output load-test-report.html
+
+      - name: 📈 Upload Performance Data
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: 'customBiggerIsBetter'
+          output-file-path: benchmarks.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+
+  # ============================================================================
+  # ML MODEL VALIDATION
+  # ============================================================================
+  ml-validation:
+    name: 🧠 ML Model Validation
+    runs-on: ubuntu-latest
+    needs: foundation
+    if: contains(needs.foundation.outputs.affected-libs, 'ml-core')
+    timeout-minutes: 25
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: 🔧 Setup ML Environment
+        run: |
+          pip install -r requirements-ml.txt
+          pnpm install
+
+      - name: 🧠 Model Performance Tests
+        run: |
+          echo "🧠 Testing ML models..."
+          python scripts/ml/test_models.py \
+            --model-version ${{ env.ML_MODEL_VERSION }} \
+            --performance-threshold 0.95
+
+      - name: 📊 Model Drift Detection
+        run: |
+          echo "📊 Checking for model drift..."
+          python scripts/ml/detect_drift.py \
+            --baseline-metrics .ml/baseline-metrics.json \
+            --current-data ./data/current
+
+      - name: 🎯 Accuracy Validation
+        run: |
+          python scripts/ml/validate_accuracy.py \
+            --test-dataset ./data/test \
+            --min-accuracy 0.92
+
+  # ============================================================================
+  # DOCKER BUILD & SCAN
+  # ============================================================================
+  docker-build:
+    name: 🐳 Docker Build & Security Scan
+    runs-on: ubuntu-latest
+    needs: [test-suite, security-compliance]
+    timeout-minutes: 30
+    outputs:
+      image-digest: ${{ steps.build.outputs.digest }}
+      vulnerability-count: ${{ steps.scan.outputs.count }}
+      sbom-location: ${{ steps.sbom.outputs.location }}
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: |
+            network=host
+            image=moby/buildkit:v0.12.0
+          buildkitd-flags: --debug
+
+      - name: 🔑 Log in to Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY_URL }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🏷️ Extract Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY_URL }}/${{ github.repository }}
+          flavor: |
+            latest=auto
+            prefix=
+            suffix=
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value={{date 'YYYYMMDD'}}-{{sha}}
+
+      - name: 🏗️ Build Multi-Platform Image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: |
+            type=gha,scope=${{ github.ref_name }}-build
+            type=registry,ref=${{ env.REGISTRY_URL }}/${{ github.repository }}:buildcache
+          cache-to: |
+            type=gha,scope=${{ github.ref_name }}-build,mode=max
+            type=registry,ref=${{ env.REGISTRY_URL }}/${{ github.repository }}:buildcache,mode=max
+          build-args: |
+            BUILDKIT_INLINE_CACHE=1
+            NODE_ENV=production
+            VERSION=${{ steps.meta.outputs.version }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            VCS_REF=${{ github.sha }}
+            FORGE_VERSION=${{ env.FORGE_CI_VERSION }}
+          secrets: |
+            "npm_token=${{ secrets.NPM_TOKEN }}"
+          sbom: true
+          provenance: true
+
+      - name: 🔒 Trivy Security Scan
+        id: scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY_URL }}/${{ github.repository }}@${{ steps.build.outputs.digest }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          vuln-type: 'os,library'
+
+      - name: 🛡️ Snyk Container Scan
+        run: |
+          npx snyk container test \
+            ${{ env.REGISTRY_URL }}/${{ github.repository }}@${{ steps.build.outputs.digest }} \
+            --severity-threshold=high \
+            --json > snyk-container.json
+
+      - name: 📋 Generate SBOM
+        id: sbom
+        run: |
+          npx @cyclonedx/cli generate \
+            --output sbom.json \
+            --format json
+          echo "location=sbom.json" >> $GITHUB_OUTPUT
+
+      - name: 📊 Upload Security Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+          category: 'container-security'
+
+  # ============================================================================
+  # DEPLOYMENT STAGES
+  # ============================================================================
+  deploy-staging:
+    name: 🚀 Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [docker-build, ml-validation]
+    if: needs.foundation.outputs.should-deploy == 'true' && (github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch')
+    environment:
+      name: staging
+      url: https://staging.forge-framework.dev
+    timeout-minutes: 15
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.28.0'
+
+      - name: 🔑 Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_STAGING_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: 🚀 Deploy to EKS Staging
+        run: |
+          # Update kubeconfig
+          aws eks update-kubeconfig --name forge-staging-cluster
+
+          # Deploy with Helm
+          helm upgrade --install forge-staging ./charts/forge \
+            --namespace forge-staging \
+            --create-namespace \
+            --values ./charts/forge/values.staging.yaml \
+            --set image.tag=${{ needs.docker-build.outputs.image-digest }} \
+            --set provenance.signature=${{ needs.foundation.outputs.provenance-signature }} \
+            --wait \
+            --timeout 10m
+
+      - name: 🔍 Run Smoke Tests
+        run: |
+          kubectl run smoke-test \
+            --image=${{ env.REGISTRY_URL }}/${{ github.repository }}:smoke-tests \
+            --namespace forge-staging \
+            --rm \
+            --attach \
+            --restart=Never
+
+      - name: 📊 Performance Validation
+        run: |
+          npx artillery run \
+            --target https://staging.forge-framework.dev \
+            tests/performance/staging-load.yml
+
+  deploy-canary:
+    name: 🐤 Canary Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: canary
+      url: https://canary.forge-framework.dev
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🐤 Deploy Canary (10% traffic)
+        run: |
+          kubectl set image deployment/forge-api \
+            api=${{ env.REGISTRY_URL }}/${{ github.repository }}@${{ needs.docker-build.outputs.image-digest }} \
+            --namespace forge-production
+
+          # Update traffic split
+          kubectl apply -f - <<EOF
+          apiVersion: networking.istio.io/v1beta1
+          kind: VirtualService
+          metadata:
+            name: forge-api
+            namespace: forge-production
+          spec:
+            http:
+            - match:
+              - headers:
+                  canary:
+                    exact: "true"
+              route:
+              - destination:
+                  host: forge-api-canary
+                weight: 100
+            - route:
+              - destination:
+                  host: forge-api
+                weight: 90
+              - destination:
+                  host: forge-api-canary
+                weight: 10
+          EOF
+
+      - name: 📊 Monitor Canary Metrics
+        run: |
+          # Monitor for 10 minutes
+          npx ts-node scripts/monitor-canary.ts \
+            --duration 600 \
+            --error-threshold 0.01 \
+            --latency-threshold 100
+
+  deploy-production:
+    name: 🌟 Production Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-canary]
+    environment:
+      name: production
+      url: https://forge-framework.dev
+    timeout-minutes: 30
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔑 Configure Production AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PRODUCTION_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: 🌟 Blue-Green Deployment
+        run: |
+          # Deploy to green environment
+          helm upgrade --install forge-green ./charts/forge \
+            --namespace forge-production \
+            --values ./charts/forge/values.production.yaml \
+            --set image.tag=${{ needs.docker-build.outputs.image-digest }} \
+            --set deployment.strategy=blue-green \
+            --wait
+
+          # Run production tests
+          kubectl run prod-test \
+            --image=${{ env.REGISTRY_URL }}/${{ github.repository }}:prod-tests \
+            --namespace forge-production \
+            --rm \
+            --attach \
+            --restart=Never
+
+          # Switch traffic to green
+          kubectl patch service forge-api \
+            -n forge-production \
+            -p '{"spec":{"selector":{"deployment":"green"}}}'
+
+          # Wait and monitor
+          sleep 300
+
+          # If successful, remove blue
+          helm uninstall forge-blue --namespace forge-production || true
+
+      - name: 🏷️ Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ needs.foundation.outputs.version-bump }}
+          generate_release_notes: true
+          body: |
+            ## 🚀 FORGE Framework Release
+
+            **Version**: ${{ needs.foundation.outputs.version-bump }}
+            **Docker Image**: `${{ needs.docker-build.outputs.image-digest }}`
+            **Provenance**: `${{ needs.foundation.outputs.provenance-signature }}`
+
+            ### Changes
+            - Affected Libraries: ${{ needs.foundation.outputs.affected-libs }}
+            - Affected Apps: ${{ needs.foundation.outputs.affected-apps }}
+            - Affected Agents: ${{ needs.foundation.outputs.affected-agents }}
+
+            ### Security
+            - Vulnerabilities: ${{ needs.docker-build.outputs.vulnerability-count }}
+            - SBOM: ${{ needs.docker-build.outputs.sbom-location }}
+
+  # ============================================================================
+  # ROLLBACK MECHANISM
+  # ============================================================================
+  rollback:
+    name: 🔄 Automated Rollback
+    runs-on: ubuntu-latest
+    needs: [deploy-production]
+    if: failure()
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: 🚨 Initiate Rollback
+        run: |
+          echo "🚨 Production deployment failed, initiating rollback..."
+
+          # Get previous stable version
+          STABLE_VERSION=$(kubectl get deployment forge-api \
+            -n forge-production \
+            -o jsonpath='{.metadata.annotations.forge\.framework/stable-version}')
+
+          # Rollback deployment
+          kubectl rollout undo deployment/forge-api \
+            --namespace forge-production \
+            --to-revision=$STABLE_VERSION
+
+          # Wait for rollback
+          kubectl rollout status deployment/forge-api \
+            --namespace forge-production \
+            --timeout=5m
+
+      - name: 📊 Validate Rollback
+        run: |
+          # Run rollback validation tests
+          kubectl run rollback-test \
+            --image=${{ env.REGISTRY_URL }}/${{ github.repository }}:rollback-tests \
+            --namespace forge-production \
+            --rm \
+            --attach \
+            --restart=Never
+
+  # ============================================================================
+  # NOTIFICATIONS & REPORTING
+  # ============================================================================
+  notify:
+    name: 📢 Notifications & Reporting
+    runs-on: ubuntu-latest
+    needs: [foundation, test-suite, docker-build, deploy-staging, deploy-production]
+    if: always()
+    steps:
+      - name: 📊 Generate Pipeline Report
+        run: |
+          cat << EOF >> $GITHUB_STEP_SUMMARY
+          # 🚀 FORGE Framework CI/CD Pipeline Report
+
+          ## 📋 Summary
+          - **Status**: ${{ job.status }}
+          - **Branch**: ${{ github.ref_name }}
+          - **Commit**: \`${{ github.sha }}\`
+          - **Actor**: @${{ github.actor }}
+          - **Run**: [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+
+          ## 🔍 Changes Detected
+          - **Libraries**: ${{ needs.foundation.outputs.affected-libs || 'None' }}
+          - **Applications**: ${{ needs.foundation.outputs.affected-apps || 'None' }}
+          - **Agents**: ${{ needs.foundation.outputs.affected-agents || 'None' }}
+          - **Version Bump**: ${{ needs.foundation.outputs.version-bump || 'None' }}
+
+          ## 🔒 Security
+          - **Contract Hash**: \`${{ needs.foundation.outputs.contract-hash }}\`
+          - **Provenance**: \`${{ needs.foundation.outputs.provenance-signature }}\`
+          - **Vulnerabilities**: ${{ needs.docker-build.outputs.vulnerability-count || '0' }}
+
+          ## 🐳 Docker
+          - **Image Digest**: \`${{ needs.docker-build.outputs.image-digest || 'N/A' }}\`
+          - **SBOM**: ${{ needs.docker-build.outputs.sbom-location || 'N/A' }}
+
+          ## 📈 Metrics
+          - **Test Coverage**: ![Coverage](https://img.shields.io/codecov/c/github/${{ github.repository }})
+          - **Build Time**: ${{ github.run_time }}s
+          - **Deploy Status**: ${{ needs.deploy-production.result || 'N/A' }}
+          EOF
+
+      - name: 🔔 Slack Notification
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            FORGE Pipeline ${{ job.status == 'success' && '✅' || '❌' }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Author: ${{ github.actor }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow
+
+      - name: 📧 Email Report
+        if: failure() && github.ref == 'refs/heads/main'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: '🚨 FORGE Production Pipeline Failed'
+          to: ${{ secrets.TEAM_EMAIL }}
+          from: FORGE CI/CD
+          body: |
+            Production pipeline failed!
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Author: ${{ github.actor }}
+
+            View details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  # ============================================================================
+  # CLEANUP & MAINTENANCE
+  # ============================================================================
+  cleanup:
+    name: 🧹 Cleanup & Maintenance
+    runs-on: ubuntu-latest
+    needs: [notify]
+    if: always()
+    steps:
+      - name: 🗑️ Clean Old Container Images
+        run: |
+          echo "🗑️ Cleaning old container images..."
+          # Keep only last 10 versions
+          gh api \
+            -H "Accept: application/vnd.github+json" \
+            /user/packages/container/${{ env.IMAGE_NAME }}/versions \
+            --jq '.[] | select(.metadata.container.tags | length == 0) | .id' \
+            | tail -n +11 \
+            | xargs -I {} gh api \
+              --method DELETE \
+              /user/packages/container/${{ env.IMAGE_NAME }}/versions/{}
+
+      - name: 🧹 Clean Workflow Runs
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          retain_days: 30
+          keep_minimum_runs: 10
+
+      - name: 📦 Cache Cleanup
+        run: |
+          # Clean unused caches
+          gh extension install actions/gh-actions-cache
+
+          REPO=${{ github.repository }}
+          BRANCH=${{ github.ref_name }}
+
+          # List and clean old caches
+          gh actions-cache list -R $REPO -B $BRANCH --limit 100 \
+            | cut -f 1 \
+            | tail -n +20 \
+            | xargs -I {} gh actions-cache delete {} -R $REPO --confirm

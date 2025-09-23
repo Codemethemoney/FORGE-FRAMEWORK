@@ -1,0 +1,69 @@
+{
+  "name": "@forge/agent-tasks",
+  "version": "1.0.0",
+  "description": "Comprehensive task management system with advanced orchestration, scheduling, and monitoring capabilities",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "clean": "rm -rf dist coverage",
+    "prepublishOnly": "npm run clean && npm run build && npm run test"
+  },
+  "keywords": [
+    "task",
+    "queue",
+    "scheduler",
+    "executor",
+    "orchestration",
+    "workflow",
+    "pipeline",
+    "monitoring",
+    "aggregation",
+    "state-machine",
+    "dependency-graph",
+    "priority-queue",
+    "task-management",
+    "forge-framework"
+  ],
+  "author": "FORGE Team",
+  "license": "MIT",
+  "dependencies": {
+    "events": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "eslint": "^8.54.0",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/forge-framework/agent-tasks.git"
+  },
+  "bugs": {
+    "url": "https://github.com/forge-framework/agent-tasks/issues"
+  },
+  "homepage": "https://github.com/forge-framework/agent-tasks#readme",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

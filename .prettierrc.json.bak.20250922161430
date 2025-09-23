@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json.schemastore.org/prettierrc",
+  "semi": true,
+  "trailingComma": "all",
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "quoteProps": "as-needed",
+  "jsxSingleQuote": false,
+  "bracketSameLine": false,
+  "proseWrap": "always",
+  "embeddedLanguageFormatting": "auto",
+  "htmlWhitespaceSensitivity": "css",
+  "insertPragma": false,
+  "requirePragma": false,
+  "vueIndentScriptAndStyle": false,
+  "singleAttributePerLine": true,
+  "experimentalTernaries": false,
+  "rangeStart": 0,
+  "rangeEnd": null,
+  "parser": "typescript",
+  "filepath": "",
+  "jsxBracketSameLine": false,
+  "plugins": [],
+  "pluginSearchDirs": ["."],
+  "overrides": [
+    {
+      "files": "*.json",
+      "options": {
+        "parser": "json",
+        "printWidth": 80,
+        "trailingComma": "none"
+      }
+    },
+    {
+      "files": "*.md",
+      "options": {
+        "parser": "markdown",
+        "printWidth": 80,
+        "proseWrap": "always",
+        "singleQuote": false
+      }
+    },
+    {
+      "files": "*.yml",
+      "options": {
+        "parser": "yaml",
+        "printWidth": 80,
+        "singleQuote": false
+      }
+    },
+    {
+      "files": "*.yaml",
+      "options": {
+        "parser": "yaml",
+        "printWidth": 80,
+        "singleQuote": false
+      }
+    },
+    {
+      "files": "*.html",
+      "options": {
+        "parser": "html",
+        "printWidth": 120,
+        "htmlWhitespaceSensitivity": "strict",
+        "bracketSameLine": true
+      }
+    },
+    {
+      "files": "*.css",
+      "options": {
+        "parser": "css",
+        "printWidth": 80,
+        "singleQuote": false
+      }
+    },
+    {
+      "files": "*.scss",
+      "options": {
+        "parser": "scss",
+        "printWidth": 80,
+        "singleQuote": false
+      }
+    },
+    {
+      "files": ["*.tsx", "*.jsx"],
+      "options": {
+        "parser": "typescript",
+        "printWidth": 100,
+        "jsxSingleQuote": false,
+        "jsxBracketSameLine": false,
+        "singleAttributePerLine": true
+      }
+    },
+    {
+      "files": ["*.ts", "*.mts", "*.cts"],
+      "options": {
+        "parser": "typescript",
+        "printWidth": 100,
+        "singleQuote": true
+      }
+    },
+    {
+      "files": ["*.js", "*.mjs", "*.cjs"],
+      "options": {
+        "parser": "babel",
+        "printWidth": 100,
+        "singleQuote": true
+      }
+    },
+    {
+      "files": "*.graphql",
+      "options": {
+        "parser": "graphql",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": "*.proto",
+      "options": {
+        "parser": "proto",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": "*.sql",
+      "options": {
+        "parser": "sql",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": ".prettierrc",
+      "options": {
+        "parser": "json"
+      }
+    },
+    {
+      "files": "*.sh",
+      "options": {
+        "parser": "sh",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": "Dockerfile*",
+      "options": {
+        "parser": "dockerfile",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": ".env*",
+      "options": {
+        "parser": "sh",
+        "printWidth": 120
+      }
+    },
+    {
+      "files": ["package.json", "tsconfig.json", "jsconfig.json"],
+      "options": {
+        "parser": "json-stringify",
+        "printWidth": 80
+      }
+    },
+    {
+      "files": ["*.test.ts", "*.spec.ts", "*.test.js", "*.spec.js"],
+      "options": {
+        "printWidth": 120
+      }
+    }
+  ]
+}

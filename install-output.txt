@@ -1,0 +1,13 @@
+Scope: all 38 workspace projects
+ WARN  There are cyclic workspace dependencies: /Users/garyoleary/T-Code US-A/forge-framework/libs/tcode-core, /Users/garyoleary/T-Code US-A/forge-framework/libs/tcode-provenance
+Progress: resolved 1, reused 0, downloaded 0, added 0
+libs/agent-audit                         |  WARN  deprecated eslint@8.57.0
+libs/bmad-aggregator                     |  WARN  deprecated crypto@1.0.1
+Progress: resolved 85, reused 85, downloaded 0, added 0
+Progress: resolved 97, reused 92, downloaded 0, added 0
+/Users/garyoleary/T-Code US-A/forge-framework/libs/bmad-integration:
+ ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In libs/bmad-integration: "@forge/bmad-graphs@workspace:*" is in the dependencies but no package named "@forge/bmad-graphs" is present in the workspace
+
+This error happened while installing a direct dependency of /Users/garyoleary/T-Code US-A/forge-framework/libs/bmad-integration
+
+Packages found in the workspace: forge-framework, @forge/agent-audit, @forge/agent-communication, @forge/agent-core, @forge/agent-documentation, @forge/agent-memory, @forge/agent-orchestrator, @forge/agent-provenance, @forge/agent-tasks, @forge/agent-test, @forge/bmad-aggregator, @forge/bmad-clarifier, @forge/bmad-confidence, @forge/bmad-core, @forge/bmad-decomposer, @forge/bmad-graph, @forge/bmad-integration, @forge/bmad-mapper, @forge/bmad-reports, @forge/bmad-templates, @forge/bmad-validator, @forge/cicd, @forge/crypto, @forge/iteration-engine, @forge/launch-core, @forge/observability, @forge/shared, @forge/tcode-core, @forge/tcode-indexer, @forge/tcode-provenance, @forge/usa-ci, @forge/usa-compliance, @forge/usa-contracts, @forge/usa-deployment, @forge/usa-generator, @forge/usa-performance, @forge/usa-rollback, @forge/usa-scope

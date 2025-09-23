@@ -1,0 +1,68 @@
+{
+  "name": "@forge/usa-ci",
+  "version": "1.0.0",
+  "description": "CI/CD integration layer for US-A Contract validation and enforcement",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write 'src/**/*.ts'",
+    "validate": "npm run lint && npm run test",
+    "ci:validate": "node dist/cli.js validate",
+    "ci:scope": "node dist/cli.js scope",
+    "ci:gate": "node dist/cli.js gate",
+    "ci:report": "node dist/cli.js report"
+  },
+  "bin": {
+    "forge-ci": "./dist/cli.js"
+  },
+  "dependencies": {
+    "@forge/usa-contracts": "workspace:*",
+    "@forge/usa-compliance": "workspace:*",
+    "@forge/usa-scope": "workspace:*",
+    "@forge/usa-validator": "workspace:*",
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "crypto": "^1.0.1",
+    "events": "^3.3.0",
+    "node-fetch": "^3.3.2",
+    "yaml": "^2.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@vitest/coverage-v8": "^1.1.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.0"
+  },
+  "keywords": [
+    "ci",
+    "cd",
+    "validation",
+    "contract",
+    "forge",
+    "github-actions",
+    "gitlab-ci",
+    "deployment",
+    "gate"
+  ],
+  "author": "FORGE Framework",
+  "license": "MIT",
+  "files": [
+    "dist",
+    ".github",
+    "templates",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/forge-framework/usa-ci"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

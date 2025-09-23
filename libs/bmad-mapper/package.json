@@ -1,0 +1,71 @@
+{
+  "name": "@forge/bmad-mapper",
+  "version": "1.0.0",
+  "description": "Task-to-Contract Mapper for B-Mad Integration - Bidirectional mapping between clarified tasks and US-A contracts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:perf": "jest --testPathPattern=performance",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "clean": "rm -rf dist coverage",
+    "benchmark": "ts-node tests/benchmarks/mapping-performance.ts"
+  },
+  "dependencies": {
+    "@forge/bmad-core": "workspace:*",
+    "@forge/bmad-clarifier": "workspace:*",
+    "@forge/usa-contracts": "workspace:*",
+    "@forge/agent-core": "workspace:*",
+    "uuid": "^10.0.0",
+    "lodash": "^4.17.21",
+    "ajv": "^8.17.1",
+    "json-schema": "^0.4.0",
+    "object-hash": "^3.0.0",
+    "async-mutex": "^0.5.0",
+    "p-queue": "^8.0.1",
+    "joi": "^17.13.3",
+    "mustache": "^4.2.0",
+    "winston": "^3.13.1",
+    "decimal.js": "^10.4.3"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.12.7",
+    "@types/lodash": "^4.17.7",
+    "@types/object-hash": "^3.0.6",
+    "@types/mustache": "^4.2.5",
+    "@typescript-eslint/eslint-plugin": "^7.7.0",
+    "@typescript-eslint/parser": "^7.7.0",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forge-framework/bmad-mapper.git"
+  },
+  "keywords": [
+    "bmad",
+    "mapper",
+    "task",
+    "contract",
+    "transformation",
+    "bidirectional",
+    "us-a",
+    "forge",
+    "traceability"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

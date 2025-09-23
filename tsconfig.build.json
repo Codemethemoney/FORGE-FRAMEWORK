@@ -1,0 +1,146 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./libs/agent-audit"
+    },
+    {
+      "path": "./libs/agent-communication"
+    },
+    {
+      "path": "./libs/agent-core"
+    },
+    {
+      "path": "./libs/agent-documentation"
+    },
+    {
+      "path": "./libs/agent-memory"
+    },
+    {
+      "path": "./libs/agent-orchestrator"
+    },
+    {
+      "path": "./libs/agent-provenance"
+    },
+    {
+      "path": "./libs/agent-tasks"
+    },
+    {
+      "path": "./libs/agent-test"
+    },
+    {
+      "path": "./libs/bmad-aggregator"
+    },
+    {
+      "path": "./libs/bmad-clarifier"
+    },
+    {
+      "path": "./libs/bmad-confidence"
+    },
+    {
+      "path": "./libs/bmad-core"
+    },
+    {
+      "path": "./libs/bmad-decomposer"
+    },
+    {
+      "path": "./libs/bmad-graph"
+    },
+    {
+      "path": "./libs/bmad-integration"
+    },
+    {
+      "path": "./libs/bmad-mapper"
+    },
+    {
+      "path": "./libs/bmad-reports"
+    },
+    {
+      "path": "./libs/bmad-templates"
+    },
+    {
+      "path": "./libs/bmad-validator"
+    },
+    {
+      "path": "./libs/cicd"
+    },
+    {
+      "path": "./libs/common"
+    },
+    {
+      "path": "./libs/crypto"
+    },
+    {
+      "path": "./libs/hardware-crypto"
+    },
+    {
+      "path": "./libs/iteration-engine"
+    },
+    {
+      "path": "./libs/launch-core"
+    },
+    {
+      "path": "./libs/ml-core"
+    },
+    {
+      "path": "./libs/observability"
+    },
+    {
+      "path": "./libs/observability-core"
+    },
+    {
+      "path": "./libs/observability-metrics"
+    },
+    {
+      "path": "./libs/production-utils"
+    },
+    {
+      "path": "./libs/shared"
+    },
+    {
+      "path": "./libs/tcode-core"
+    },
+    {
+      "path": "./libs/tcode-indexer"
+    },
+    {
+      "path": "./libs/tcode-memory"
+    },
+    {
+      "path": "./libs/tcode-provenance"
+    },
+    {
+      "path": "./libs/tcode-retrieval"
+    },
+    {
+      "path": "./libs/tcode-storage"
+    },
+    {
+      "path": "./libs/usa-ci"
+    },
+    {
+      "path": "./libs/usa-compliance"
+    },
+    {
+      "path": "./libs/usa-contracts"
+    },
+    {
+      "path": "./libs/usa-deployment"
+    },
+    {
+      "path": "./libs/usa-generator"
+    },
+    {
+      "path": "./libs/usa-performance"
+    },
+    {
+      "path": "./libs/usa-rollback"
+    },
+    {
+      "path": "./libs/usa-scope"
+    },
+    {
+      "path": "./libs/usa-validator"
+    }
+  ]
+}

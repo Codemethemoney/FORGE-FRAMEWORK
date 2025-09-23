@@ -1,0 +1,6 @@
+# Agent Communication Library
+
+/dist
+/coverage
+*.log
+.DS_Store

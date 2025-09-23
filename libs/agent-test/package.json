@@ -1,0 +1,109 @@
+{
+  "name": "@forge/agent-test",
+  "version": "1.0.0",
+  "description": "Test Agent for FORGE Framework - Automated test generation, execution, and coverage analysis",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/**/*.ts tests/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts tests/**/*.ts --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "prepublishOnly": "npm run build && npm run test"
+  },
+  "keywords": [
+    "forge",
+    "agent",
+    "test",
+    "testing",
+    "automation",
+    "generation",
+    "coverage",
+    "unit-test",
+    "integration-test",
+    "e2e",
+    "tdd",
+    "bdd"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/agent-core": "workspace:*",
+    "@forge/agent-tasks": "workspace:*",
+    "@forge/tcode-core": "workspace:*",
+    "@forge/usa-contracts": "workspace:*",
+    "@babel/parser": "^7.24.0",
+    "@babel/traverse": "^7.24.0",
+    "@babel/types": "^7.24.0",
+    "@babel/generator": "^7.24.0",
+    "ts-morph": "^22.0.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "istanbul-lib-source-maps": "^4.0.1",
+    "istanbul-lib-report": "^3.0.1",
+    "istanbul-reports": "^3.1.7",
+    "handlebars": "^4.7.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/babel__traverse": "^7.20.5",
+    "@types/babel__generator": "^7.6.8",
+    "@vitest/coverage-v8": "^1.2.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.0",
+    "rimraf": "^5.0.5"
+  },
+  "peerDependencies": {
+    "vitest": "^1.0.0",
+    "jest": "^29.0.0",
+    "mocha": "^10.0.0",
+    "chai": "^4.0.0",
+    "sinon": "^17.0.0",
+    "fast-check": "^3.0.0",
+    "@playwright/test": "^1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    },
+    "jest": {
+      "optional": true
+    },
+    "mocha": {
+      "optional": true
+    },
+    "chai": {
+      "optional": true
+    },
+    "sinon": {
+      "optional": true
+    },
+    "fast-check": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/forge-framework/forge.git",
+    "directory": "libs/agent-test"
+  },
+  "bugs": {
+    "url": "https://github.com/forge-framework/forge/issues"
+  },
+  "homepage": "https://github.com/forge-framework/forge#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

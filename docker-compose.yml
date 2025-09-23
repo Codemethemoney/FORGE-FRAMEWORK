@@ -1,0 +1,946 @@
+
+version: '3.9'
+
+# FORGE Framework Docker Compose Configuration
+# Ultra-granular orchestration with zero-ambiguity and deterministic execution
+
+# ============================================
+# Extension Fields (DRY Configuration)
+# ============================================
+x-container-prefix: &container-prefix "forge-"
+
+x-common-variables: &common-variables
+  NODE_ENV: ${NODE_ENV:-development}
+  FORGE_ENV: ${FORGE_ENV:-development}
+  TZ: UTC
+  LOG_LEVEL: ${LOG_LEVEL:-debug}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-forge}
+
+x-timezone-volumes: &timezone-volumes
+  - /etc/localtime:/etc/localtime:ro
+  - /etc/timezone:/etc/timezone:ro
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 30s
+  timeout: 3s
+  retries: 3
+  start_period: 10s
+
+x-logging-defaults: &logging-defaults
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+    labels: "forge.service,forge.tier"
+    tag: "{{.Name}}/{{.ID}}"
+
+x-security-opts: &security-opts
+  security_opt:
+    - no-new-privileges:true
+    - seccomp:unconfined
+  cap_drop:
+    - ALL
+  cap_add:
+    - NET_BIND_SERVICE
+
+x-resource-limits: &resource-limits
+  deploy:
+    resources:
+      limits:
+        cpus: '2'
+        memory: 2G
+      reservations:
+        cpus: '0.5'
+        memory: 512M
+
+x-resource-limits-small: &resource-limits-small
+  deploy:
+    resources:
+      limits:
+        cpus: '1'
+        memory: 1G
+      reservations:
+        cpus: '0.25'
+        memory: 256M
+
+x-resource-limits-tiny: &resource-limits-tiny
+  deploy:
+    resources:
+      limits:
+        cpus: '0.5'
+        memory: 512M
+      reservations:
+        cpus: '0.1'
+        memory: 128M
+
+x-restart-policy: &restart-policy
+  restart: unless-stopped
+  stop_grace_period: 30s
+  stop_signal: SIGTERM
+
+x-update-config: &update-config
+  update_config:
+    parallelism: 1
+    delay: 10s
+    failure_action: rollback
+    monitor: 30s
+    max_failure_ratio: 0.1
+    order: start-first
+
+# ============================================
+# Services
+# ============================================
+services:
+  # ============================================
+  # Traefik API Gateway / Load Balancer
+  # ============================================
+  traefik:
+    image: traefik:v3.0
+    container_name: "${container-prefix}traefik"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    ports:
+      - "${TRAEFIK_HTTP_PORT:-80}:80"
+      - "${TRAEFIK_HTTPS_PORT:-443}:443"
+      - "${TRAEFIK_DASHBOARD_PORT:-8080}:8080"
+    command:
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=forge-network"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.buckets=0.1,0.3,1.2,5.0"
+      - "--tracing.jaeger=true"
+      - "--tracing.jaeger.samplingParam=1"
+      - "--tracing.jaeger.localAgentHostPort=jaeger:6831"
+      - "--accesslog=true"
+      - "--log.level=${LOG_LEVEL:-INFO}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./certs:/certs:ro
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    labels:
+      - "forge.service=traefik"
+      - "forge.tier=gateway"
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.forge.local`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=auth"
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+    logging: *logging-defaults
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Core API Service
+  # ============================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-development}
+      args:
+        NODE_VERSION: 20.14.0
+        FORGE_VERSION: ${FORGE_VERSION:-0.0.1}
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+        SECURITY_SCAN_EXIT_CODE: ${CI:+1}
+      cache_from:
+        - forge-framework:latest
+        - forge-framework:builder
+    image: forge-framework:${IMAGE_TAG:-latest}
+    container_name: "${container-prefix}api"
+    <<: [*restart-policy, *resource-limits, *security-opts]
+    ports:
+      - "${API_PORT:-3000}:3000"
+      - "${DEBUG_PORT:-9229}:9229"
+      - "${METRICS_PORT:-9464}:9464"
+    environment:
+      <<: *common-variables
+      PORT: 3000
+      DATABASE_URL_FILE: /run/secrets/db_connection
+      REDIS_URL_FILE: /run/secrets/redis_connection
+      KAFKA_BROKERS: kafka:9092
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      JAEGER_ENDPOINT: http://jaeger:14268/api/traces
+      PROMETHEUS_PUSHGATEWAY: http://prometheus-pushgateway:9091
+    secrets:
+      - db_connection
+      - redis_connection
+      - jwt_secret
+      - api_keys
+    volumes:
+      - ./libs:/app/libs:cached
+      - ./apps:/app/apps:cached
+      - ./configs:/app/configs:ro
+      - api-logs:/app/logs
+      - api-tmp:/app/tmp
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/health"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=api"
+      - "forge.tier=backend"
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=Host(`api.forge.local`)"
+      - "traefik.http.routers.api.entrypoints=web,websecure"
+      - "traefik.http.services.api.loadbalancer.server.port=3000"
+      - "traefik.http.services.api.loadbalancer.healthcheck.path=/health"
+      - "prometheus.scrape=true"
+      - "prometheus.port=9464"
+      - "prometheus.path=/metrics"
+    deploy:
+      <<: [*update-config]
+      replicas: ${API_REPLICAS:-1}
+
+  # ============================================
+  # Database Migrations Service
+  # ============================================
+  migrations:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    image: forge-framework:migrations
+    container_name: "${container-prefix}migrations"
+    <<: [*resource-limits-small, *security-opts]
+    command: ["npm", "run", "db:migrate"]
+    environment:
+      DATABASE_URL_FILE: /run/secrets/db_connection
+      NODE_ENV: ${NODE_ENV:-development}
+      MIGRATION_TIMEOUT: 300000
+    secrets:
+      - db_connection
+    volumes:
+      - <<: *timezone-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - forge-network
+    logging: *logging-defaults
+    labels:
+      - "forge.service=migrations"
+      - "forge.tier=database"
+
+  # ============================================
+  # Worker Service (Background Jobs)
+  # ============================================
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-development}
+    image: forge-framework:${IMAGE_TAG:-latest}
+    container_name: "${container-prefix}worker"
+    <<: [*restart-policy, *resource-limits, *security-opts]
+    command: ["node", "dist/apps/worker/main.js"]
+    environment:
+      <<: *common-variables
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
+      DATABASE_URL_FILE: /run/secrets/db_connection
+      REDIS_URL_FILE: /run/secrets/redis_connection
+      KAFKA_BROKERS: kafka:9092
+    secrets:
+      - db_connection
+      - redis_connection
+    volumes:
+      - ./libs:/app/libs:cached
+      - ./apps:/app/apps:cached
+      - ./configs:/app/configs:ro
+      - worker-logs:/app/logs
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=worker"
+      - "forge.tier=backend"
+      - "prometheus.scrape=true"
+      - "prometheus.port=9464"
+    deploy:
+      <<: [*update-config]
+      replicas: ${WORKER_REPLICAS:-2}
+
+  # ============================================
+  # PostgreSQL Database
+  # ============================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: "${container-prefix}postgres"
+    <<: [*restart-policy, *resource-limits]
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: forge_dev
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8 --data-checksums"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Performance tuning
+      POSTGRES_MAX_CONNECTIONS: 200
+      POSTGRES_SHARED_BUFFERS: 256MB
+      POSTGRES_EFFECTIVE_CACHE_SIZE: 1GB
+      POSTGRES_WORK_MEM: 4MB
+      POSTGRES_MAINTENANCE_WORK_MEM: 64MB
+      POSTGRES_CHECKPOINT_COMPLETION_TARGET: 0.9
+      POSTGRES_WAL_BUFFERS: 16MB
+      POSTGRES_DEFAULT_STATISTICS_TARGET: 100
+      POSTGRES_RANDOM_PAGE_COST: 1.1
+      POSTGRES_EFFECTIVE_IO_CONCURRENCY: 200
+    secrets:
+      - db_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - postgres-backups:/backups
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "pg_isready -U forge -d forge_dev || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=postgres"
+      - "forge.tier=database"
+      - "backup.enable=true"
+      - "backup.schedule=0 2 * * *"
+    deploy:
+      <<: [*update-config]
+      endpoint_mode: dnsrr
+
+  # ============================================
+  # Redis Cache & Queue
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: "${container-prefix}redis"
+    <<: [*restart-policy, *resource-limits-small]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+      --appendfsync everysec
+      --requirepass ${REDIS_PASSWORD:-forge}
+      --tcp-backlog 511
+      --tcp-keepalive 300
+      --timeout 0
+      --databases 16
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    volumes:
+      - redis-data:/data
+      - redis-backups:/backups
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-forge}", "ping"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=redis"
+      - "forge.tier=cache"
+      - "backup.enable=true"
+      - "backup.schedule=0 3 * * *"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Kafka Message Broker
+  # ============================================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: "${container-prefix}kafka"
+    <<: [*restart-policy, *resource-limits]
+    ports:
+      - "${KAFKA_PORT:-9092}:9092"
+      - "${KAFKA_CONTROLLER_PORT:-9093}:9093"
+      - "${KAFKA_JMX_PORT:-9997}:9997"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:9093'
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_NUM_NETWORK_THREADS: 8
+      KAFKA_NUM_IO_THREADS: 8
+      KAFKA_SOCKET_SEND_BUFFER_BYTES: 102400
+      KAFKA_SOCKET_RECEIVE_BUFFER_BYTES: 102400
+      KAFKA_SOCKET_REQUEST_MAX_BYTES: 104857600
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qg'
+      KAFKA_JMX_PORT: 9997
+      KAFKA_JMX_HOSTNAME: localhost
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=kafka"
+      - "forge.tier=messaging"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Elasticsearch (for T-Code indexing)
+  # ============================================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: "${container-prefix}elasticsearch"
+    <<: [*restart-policy, *resource-limits]
+    ports:
+      - "${ELASTICSEARCH_PORT:-9200}:9200"
+      - "${ELASTICSEARCH_TRANSPORT_PORT:-9300}:9300"
+    environment:
+      - discovery.type=single-node
+      - cluster.name=forge-cluster
+      - node.name=forge-node-01
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      - xpack.security.enabled=false
+      - xpack.monitoring.enabled=true
+      - xpack.graph.enabled=false
+      - xpack.watcher.enabled=false
+      - indices.memory.index_buffer_size=20%
+      - thread_pool.write.queue_size=500
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=elasticsearch"
+      - "forge.tier=search"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # OpenTelemetry Collector
+  # ============================================
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.91.0
+    container_name: "${container-prefix}otel-collector"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./configs/otel/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+      - <<: *timezone-volumes
+    ports:
+      - "${OTEL_GRPC_PORT:-4317}:4317"
+      - "${OTEL_HTTP_PORT:-4318}:4318"
+      - "${OTEL_PROMETHEUS_PORT:-8888}:8888"
+    networks:
+      - forge-network
+    depends_on:
+      - jaeger
+      - prometheus
+      - loki
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:13133/"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=otel-collector"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Jaeger Tracing
+  # ============================================
+  jaeger:
+    image: jaegertracing/all-in-one:1.52
+    container_name: "${container-prefix}jaeger"
+    <<: [*restart-policy, *resource-limits-small]
+    ports:
+      - "${JAEGER_UI_PORT:-16686}:16686"
+      - "${JAEGER_COLLECTOR_PORT:-14268}:14268"
+      - "${JAEGER_AGENT_PORT:-6831}:6831/udp"
+      - "${JAEGER_QUERY_PORT:-16687}:16687"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      SPAN_STORAGE_TYPE: elasticsearch
+      ES_SERVER_URLS: http://elasticsearch:9200
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      - elasticsearch
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:16687/health || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=jaeger"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Prometheus
+  # ============================================
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: "${container-prefix}prometheus"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--storage.tsdb.retention.time=7d'
+      - '--storage.tsdb.retention.size=10GB'
+    volumes:
+      - ./configs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/healthy"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=prometheus"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Prometheus Pushgateway
+  # ============================================
+  prometheus-pushgateway:
+    image: prom/pushgateway:v1.7.0
+    container_name: "${container-prefix}prometheus-pushgateway"
+    <<: [*restart-policy, *resource-limits-tiny, *security-opts]
+    ports:
+      - "${PUSHGATEWAY_PORT:-9091}:9091"
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9091/-/healthy"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=prometheus-pushgateway"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Grafana
+  # ============================================
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: "${container-prefix}grafana"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER_FILE: /run/secrets/grafana_user
+      GF_SECURITY_ADMIN_PASSWORD_FILE: /run/secrets/grafana_password
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource,grafana-piechart-panel
+      GF_SERVER_ROOT_URL: http://grafana.forge.local
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    secrets:
+      - grafana_user
+      - grafana_password
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      - prometheus
+      - loki
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:3000/api/health || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=grafana"
+      - "forge.tier=observability"
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.forge.local`)"
+      - "traefik.http.routers.grafana.entrypoints=web,websecure"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Loki for Log Aggregation
+  # ============================================
+  loki:
+    image: grafana/loki:2.9.3
+    container_name: "${container-prefix}loki"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./configs/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:3100/ready || exit 1"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=loki"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Promtail for Log Shipping
+  # ============================================
+  promtail:
+    image: grafana/promtail:2.9.3
+    container_name: "${container-prefix}promtail"
+    <<: [*restart-policy, *resource-limits-tiny, *security-opts]
+    volumes:
+      - ./configs/promtail/promtail-config.yaml:/etc/promtail/config.yml:ro
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - <<: *timezone-volumes
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - forge-network
+    depends_on:
+      - loki
+    logging: *logging-defaults
+    labels:
+      - "forge.service=promtail"
+      - "forge.tier=observability"
+    deploy:
+      <<: [*update-config]
+
+  # ============================================
+  # Testing Container
+  # ============================================
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: testing
+    image: forge-framework:test
+    container_name: "${container-prefix}test-runner"
+    <<: [*resource-limits]
+    profiles: ["test"]
+    environment:
+      <<: *common-variables
+      NODE_ENV: test
+      DATABASE_URL_FILE: /run/secrets/db_connection
+    secrets:
+      - db_connection
+    volumes:
+      - ./:/app:cached
+      - test-results:/app/coverage
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      - postgres
+      - redis
+    command: ["npm", "run", "test:all"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=test-runner"
+      - "forge.tier=testing"
+
+  # ============================================
+  # Development Tools
+  # ============================================
+  pgadmin:
+    image: dpage/pgadmin4:8.1
+    container_name: "${container-prefix}pgadmin"
+    <<: [*restart-policy, *resource-limits-small]
+    profiles: ["dev-tools"]
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL_FILE: /run/secrets/pgadmin_email
+      PGADMIN_DEFAULT_PASSWORD_FILE: /run/secrets/pgadmin_password
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    secrets:
+      - pgadmin_email
+      - pgadmin_password
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      - postgres
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/misc/ping"]
+    logging: *logging-defaults
+    labels:
+      - "forge.service=pgadmin"
+      - "forge.tier=tools"
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: "${container-prefix}redis-commander"
+    <<: [*restart-policy, *resource-limits-small]
+    profiles: ["dev-tools"]
+    ports:
+      - "${REDIS_COMMANDER_PORT:-8081}:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379:0:${REDIS_PASSWORD:-forge}
+      HTTP_USER: admin
+      HTTP_PASSWORD: admin
+    volumes:
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    depends_on:
+      - redis
+    logging: *logging-defaults
+    labels:
+      - "forge.service=redis-commander"
+      - "forge.tier=tools"
+
+  # ============================================
+  # Backup Service
+  # ============================================
+  backup:
+    image: forge-framework:backup
+    build:
+      context: ./scripts/backup
+      dockerfile: Dockerfile.backup
+    container_name: "${container-prefix}backup"
+    <<: [*restart-policy, *resource-limits-small, *security-opts]
+    profiles: ["backup"]
+    environment:
+      BACKUP_SCHEDULE: "0 2 * * *"
+      RETENTION_DAYS: 7
+      AWS_SHARED_CREDENTIALS_FILE: /run/secrets/aws_credentials
+      BACKUP_ENCRYPTION_KEY_FILE: /run/secrets/backup_key
+    secrets:
+      - aws_credentials
+      - backup_key
+    volumes:
+      - postgres-backups:/backups/postgres
+      - redis-backups:/backups/redis
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - <<: *timezone-volumes
+    networks:
+      - forge-network
+    logging: *logging-defaults
+    labels:
+      - "forge.service=backup"
+      - "forge.tier=operations"
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  forge-network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: forge-br0
+      com.docker.network.bridge.enable_icc: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16
+          gateway: 172.28.0.1
+    labels:
+      - "forge.network=main"
+      - "forge.network.type=internal"
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  # Data volumes
+  postgres-data:
+    driver: local
+    labels:
+      - "forge.volume=postgres-data"
+      - "forge.volume.type=persistent"
+
+  redis-data:
+    driver: local
+    labels:
+      - "forge.volume=redis-data"
+      - "forge.volume.type=persistent"
+
+  kafka-data:
+    driver: local
+    labels:
+      - "forge.volume=kafka-data"
+      - "forge.volume.type=persistent"
+
+  elasticsearch-data:
+    driver: local
+    labels:
+      - "forge.volume=elasticsearch-data"
+      - "forge.volume.type=persistent"
+
+  # Observability volumes
+  prometheus-data:
+    driver: local
+    labels:
+      - "forge.volume=prometheus-data"
+      - "forge.volume.type=metrics"
+
+  grafana-data:
+    driver: local
+    labels:
+      - "forge.volume=grafana-data"
+      - "forge.volume.type=config"
+
+  loki-data:
+    driver: local
+    labels:
+      - "forge.volume=loki-data"
+      - "forge.volume.type=logs"
+
+  # Application volumes
+  api-logs:
+    driver: local
+    labels:
+      - "forge.volume=api-logs"
+      - "forge.volume.type=logs"
+
+  api-tmp:
+    driver: local
+    labels:
+      - "forge.volume=api-tmp"
+      - "forge.volume.type=temp"
+
+  worker-logs:
+    driver: local
+    labels:
+      - "forge.volume=worker-logs"
+      - "forge.volume.type=logs"
+
+  # Backup volumes
+  postgres-backups:
+    driver: local
+    labels:
+      - "forge.volume=postgres-backups"
+      - "forge.volume.type=backup"
+
+  redis-backups:
+    driver: local
+    labels:
+      - "forge.volume=redis-backups"
+      - "forge.volume.type=backup"
+
+  # Tool volumes
+  pgadmin-data:
+    driver: local
+    labels:
+      - "forge.volume=pgadmin-data"
+      - "forge.volume.type=config"
+
+  test-results:
+    driver: local
+    labels:
+      - "forge.volume=test-results"
+      - "forge.volume.type=reports"
+
+# ============================================
+# Secrets
+# ============================================
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  db_connection:
+    file: ./secrets/db_connection.txt
+  redis_connection:
+    file: ./secrets/redis_connection.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  api_keys:
+    file: ./secrets/api_keys.json
+  grafana_user:
+    file: ./secrets/grafana_user.txt
+  grafana_password:
+    file: ./secrets/grafana_password.txt
+  pgadmin_email:
+    file: ./secrets/pgadmin_email.txt
+  pgadmin_password:
+    file: ./secrets/pgadmin_password.txt
+  aws_credentials:
+    file: ./secrets/aws_credentials.json
+  backup_key:
+    file: ./secrets/backup_key.txt

@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "[husky] pre-push: validating all package.json files"
+pnpm run validate:json || exit 1
+
+echo "[husky] pre-push: workspace typecheck"
+pnpm -r typecheck || exit 1

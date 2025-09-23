@@ -1,0 +1,15 @@
+Scope: all 38 workspace projects
+ WARN  There are cyclic workspace dependencies: /Users/garyoleary/T-Code US-A/forge-framework/libs/tcode-core, /Users/garyoleary/T-Code US-A/forge-framework/libs/tcode-provenance
+Progress: resolved 1, reused 0, downloaded 0, added 0
+libs/agent-audit                         |  WARN  deprecated eslint@8.57.0
+libs/bmad-aggregator                     |  WARN  deprecated crypto@1.0.1
+Progress: resolved 87, reused 87, downloaded 0, added 0
+Progress: resolved 100, reused 97, downloaded 0, added 0
+/Users/garyoleary/T-Code US-A/forge-framework/libs/bmad-mapper:
+ ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/@forge%2Fusa-contracts: Not Found - 404
+
+This error happened while installing a direct dependency of /Users/garyoleary/T-Code US-A/forge-framework/libs/bmad-mapper
+
+@forge/usa-contracts is not in the npm registry, or you have no permission to fetch it.
+
+No authorization header was set for the request.

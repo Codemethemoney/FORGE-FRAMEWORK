@@ -1,0 +1,78 @@
+# US-A Contract Validation Template for GitLab CI
+
+stages:
+  - validate
+  - test
+  - compliance
+  - security
+  - gate
+  - deploy
+
+variables:
+  CONTRACT_ID: "{{CONTRACT_ID}}"
+  GIT_DEPTH: "0"
+  NODE_VERSION: "20"
+
+default:
+  image: node:${NODE_VERSION}-alpine
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .npm/
+      - node_modules/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+validate:contract:
+  stage: validate
+  script:
+    - npx forge-ci validate --contract ${CONTRACT_ID} --format junit > validation.xml
+  artifacts:
+    reports:
+      junit: validation.xml
+
+validate:scope:
+  stage: validate
+  script:
+    - npx forge-ci scope --contract ${CONTRACT_ID} --branch ${CI_COMMIT_BRANCH}
+
+test:coverage:
+  stage: test
+  coverage: '/Coverage: ([0-9.]+)%/'
+  script:
+    - npm test -- --coverage
+    - npx forge-ci coverage --contract ${CONTRACT_ID}
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+compliance:check:
+  stage: compliance
+  script:
+    - npx forge-ci compliance --contract ${CONTRACT_ID}
+
+security:audit:
+  stage: security
+  script:
+    - npm audit --json > audit.json || true
+    - npx forge-ci security --contract ${CONTRACT_ID} --report audit.json
+
+gate:check:
+  stage: gate
+  script:
+    - npx forge-ci gate --contract ${CONTRACT_ID} --environment ${CI_ENVIRONMENT_NAME}
+  environment:
+    name: ${CI_ENVIRONMENT_NAME}
+  when: manual
+
+deploy:environment:
+  stage: deploy
+  script:
+    - npm run deploy:${CI_ENVIRONMENT_NAME}
+  environment:
+    name: ${CI_ENVIRONMENT_NAME}
+    url: https://${CI_ENVIRONMENT_SLUG}.{{DOMAIN}}
+  needs:
+    - gate:check

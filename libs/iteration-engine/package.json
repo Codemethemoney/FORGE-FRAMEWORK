@@ -1,0 +1,43 @@
+{
+  "name": "@forge/iteration-engine",
+  "version": "1.0.0",
+  "description": "Continuous improvement and iteration engine for FORGE Framework",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "dependencies": {
+    "@forge/launch-core": "workspace:*",
+    "@forge/ml-core": "workspace:*",
+    "@forge/observability": "workspace:*",
+    "axios": "^1.6.0",
+    "events": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "eslint": "^8.54.0",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "keywords": [
+    "forge",
+    "iteration",
+    "optimization",
+    "continuous-improvement",
+    "feedback",
+    "experiments",
+    "ml-optimization"
+  ],
+  "author": "FORGE Team",
+  "license": "MIT"
+}

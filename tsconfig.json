@@ -1,0 +1,207 @@
+{
+  "compilerOptions": {
+    /* Language and Environment */
+    "target": "ESNext",
+    "module": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "WebWorker"],
+    "moduleDetection": "force",
+    "jsx": "preserve",
+    
+    /* Emit */
+    "outDir": "./dist",
+    "rootDir": "./",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "inlineSourceMap": false,
+    "inlineSources": true,
+    "removeComments": true,
+    "noEmit": false,
+    "noEmitOnError": true,
+    "preserveConstEnums": true,
+    "downlevelIteration": false,
+    "emitBOM": false,
+    "emitDeclarationOnly": false,
+    "newLine": "lf",
+    "stripInternal": true,
+    "noEmitHelpers": false,
+    "importHelpers": true,
+    "importsNotUsedAsValues": "error",
+    "preserveValueImports": false,
+    
+    /* Type Checking - Ultra Strict Mode */
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "useUnknownInCatchVariables": true,
+    "alwaysStrict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "allowUnusedLabels": false,
+    "allowUnreachableCode": false,
+    "allowUmdGlobalAccess": false,
+    
+    /* Interop Constraints */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": false,
+    "allowImportingTsExtensions": false,
+    "resolvePackageJsonExports": true,
+    "resolvePackageJsonImports": true,
+    "isolatedModules": true,
+    "preserveSymlinks": false,
+    
+    /* Module Resolution */
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowArbitraryExtensions": false,
+    "customConditions": [],
+    "noResolve": false,
+    "allowJs": false,
+    "checkJs": false,
+    "maxNodeModuleJsDepth": 0,
+    
+    /* Completeness */
+    "skipLibCheck": false,
+    "skipDefaultLibCheck": false,
+    
+    /* Advanced Options */
+    "incremental": true,
+    "tsBuildInfoFile": ".tsbuildinfo",
+    "composite": false,
+    "disableReferencedProjectLoad": false,
+    "disableSolutionSearching": false,
+    "disableSourceOfProjectReferenceRedirect": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "assumeChangesOnlyAffectDirectDependencies": false,
+    "noErrorTruncation": true,
+    "preserveWatchOutput": false,
+    "pretty": true,
+    "listEmittedFiles": false,
+    "listFiles": false,
+    "traceResolution": false,
+    
+    /* Source Map Options */
+    "mapRoot": "",
+    "sourceRoot": "",
+    
+    /* Path Mapping */
+    "baseUrl": ".",
+    "paths": {
+      "@forge/*": ["libs/*/src"],
+      "@forge/tcode-core": ["libs/tcode-core/src/index.ts"],
+      "@forge/tcode-indexer": ["libs/tcode-indexer/src/index.ts"],
+      "@forge/tcode-retrieval": ["libs/tcode-retrieval/src/index.ts"],
+      "@forge/usa-contracts": ["libs/usa-contracts/src/index.ts"],
+      "@forge/usa-validator": ["libs/usa-validator/src/index.ts"],
+      "@forge/agent-core": ["libs/agent-core/src/index.ts"],
+      "@forge/agent-orchestrator": ["libs/agent-orchestrator/src/index.ts"],
+      "@forge/agent-developer": ["libs/agent-developer/src/index.ts"],
+      "@forge/agent-test": ["libs/agent-test/src/index.ts"],
+      "@forge/agent-audit": ["libs/agent-audit/src/index.ts"],
+      "@forge/agent-patent": ["libs/agent-patent/src/index.ts"],
+      "@forge/bmad-core": ["libs/bmad-core/src/index.ts"],
+      "@forge/bmad-decomposer": ["libs/bmad-decomposer/src/index.ts"],
+      "@forge/bmad-mapper": ["libs/bmad-mapper/src/index.ts"],
+      "@forge/bmad-validator": ["libs/bmad-validator/src/index.ts"],
+      "@forge/bmad-aggregator": ["libs/bmad-aggregator/src/index.ts"],
+      "@forge/crypto": ["libs/crypto/src/index.ts"],
+      "@forge/ml-core": ["libs/ml-core/src/index.ts"],
+      "@forge/observability": ["libs/observability/src/index.ts"],
+      "@forge/observability-core": ["libs/observability-core/src/index.ts"],
+      "@forge/production-utils": ["libs/production-utils/src/index.ts"],
+      "@apps/*": ["apps/*/src"],
+      "@tests/*": ["tests/*"],
+      "@config/*": ["configs/*"],
+      "@scripts/*": ["scripts/*"]
+    },
+    "rootDirs": [".", "./libs", "./apps"],
+    "typeRoots": ["./node_modules/@types", "./types"],
+    "types": ["node", "jest", "vitest/globals"],
+    
+    /* Output Formatting */
+    "noErrorTruncation": true,
+    "preserveWatchOutput": false,
+    "pretty": true,
+    
+    /* Plugins */
+    "plugins": [
+      { "name": "typescript-plugin-css-modules" },
+      { "name": "@typescript-eslint/typescript-estree" }
+    ]
+  },
+  "include": [
+    "libs/**/*.ts",
+    "libs/**/*.tsx",
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "types/**/*.d.ts",
+    "*.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    ".nx",
+    ".turbo",
+    "tmp",
+    "temp",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/tests/**",
+    "**/__tests__/**",
+    "**/dist/**",
+    "**/build/**",
+    "forge-framework",
+    "T-CODE_US-A_Project_BUILD"
+  ],
+  "references": [],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "commonjs",
+      "target": "ES2022"
+    },
+    "require": ["tsconfig-paths/register"],
+    "transpileOnly": false,
+    "files": true,
+    "experimentalSpecifierResolution": "node",
+    "esm": true
+  },
+  "watchOptions": {
+    "watchFile": "useFsEvents",
+    "watchDirectory": "useFsEvents",
+    "fallbackPolling": "dynamicPriority",
+    "synchronousWatchDirectory": false,
+    "excludeDirectories": ["**/node_modules", "dist", "build", ".nx", ".turbo"],
+    "excludeFiles": ["**/*.spec.ts", "**/*.test.ts"]
+  },
+  "typeAcquisition": {
+    "enable": true,
+    "include": ["jest", "node"],
+    "exclude": ["jquery"],
+    "disableFilenameBasedTypeAcquisition": false
+  },
+  "compileOnSave": false,
+  "buildOptions": {
+    "incremental": true,
+    "assumeChangesOnlyAffectDirectDependencies": false,
+    "verbose": false,
+    "dry": false,
+    "force": false
+  }
+}

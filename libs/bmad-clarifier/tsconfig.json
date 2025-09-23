@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": ".",
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "types": ["jest", "node"],
+    "paths": {
+      "@/*": ["src/*"],
+      "@forge/bmad-core": ["../bmad-core/src"],
+      "@forge/usa-contracts": ["../usa-contracts/src"],
+      "@forge/agent-core": ["../agent-core/src"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "tests/**/*.test.ts",
+    "tests/**/*.spec.ts"
+  ],
+  "references": [
+    { "path": "../bmad-core" },
+    { "path": "../usa-contracts" },
+    { "path": "../agent-core" }
+  ]
+}

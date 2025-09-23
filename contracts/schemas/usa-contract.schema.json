@@ -1,0 +1,660 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forge-framework.dev/schemas/usa-contract.schema.json",
+  "title": "US-A Contract Schema",
+  "description": "Zero-ambiguity contract specification for deterministic validation",
+  "type": "object",
+  "required": ["metadata", "intent", "scope", "acceptanceCriteria"],
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Contract metadata for tracking and versioning",
+      "required": ["id", "version", "timestamp", "author", "status"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "UUID v4 identifier"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+          "description": "Semantic version"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp"
+        },
+        "author": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "tcodeUri": {
+              "type": "string",
+              "pattern": "^tcode://[a-z0-9]+/[a-zA-Z0-9/_.-]+$"
+            }
+          }
+        },
+        "parentId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "maxItems": 20
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "proposed", "approved", "active", "completed", "rejected"]
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "BLAKE3 hash of contract content"
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "description": "Intent structure defining the problem and solution",
+      "required": ["problem", "solution"],
+      "properties": {
+        "problem": {
+          "type": "object",
+          "required": ["summary", "description"],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 200
+            },
+            "description": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2000
+            },
+            "currentState": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "affectedEntities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "maxItems": 50
+            }
+          }
+        },
+        "solution": {
+          "type": "object",
+          "required": ["summary", "approach", "expectedOutcome"],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 200
+            },
+            "approach": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2000
+            },
+            "expectedOutcome": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 1000
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 10
+            },
+            "rationale": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "target"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "current": {
+                "oneOf": [
+                  {"type": "number"},
+                  {"type": "string"}
+                ]
+              },
+              "target": {
+                "oneOf": [
+                  {"type": "number"},
+                  {"type": "string"}
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 50
+              },
+              "measurement": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "description": "Scope boundaries defining what is included/excluded",
+      "required": ["included"],
+      "properties": {
+        "included": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9/_.-]+$"
+              },
+              "maxItems": 1000
+            },
+            "directories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9/_.-]+/?$"
+              },
+              "maxItems": 100
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["typescript", "javascript", "python", "go", "rust", "java", "csharp", "cpp", "c", "html", "css", "scss", "yaml", "json", "xml", "markdown"]
+              },
+              "maxItems": 20
+            },
+            "extensions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^\\.[a-z0-9]+$"
+              },
+              "maxItems": 50
+            }
+          }
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9/_.-]+$"
+              },
+              "maxItems": 1000
+            },
+            "directories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9/_.-]+/?$"
+              },
+              "maxItems": 100
+            },
+            "patterns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50
+            }
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "properties": {
+            "direct": {
+              "type": "boolean"
+            },
+            "transitive": {
+              "type": "boolean"
+            },
+            "packages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$"
+              },
+              "maxItems": 500
+            }
+          }
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "tcodeRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^tcode://[a-z0-9]+/[a-zA-Z0-9/_.-]+$"
+          },
+          "maxItems": 100
+        }
+      }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "description": "Acceptance criteria for contract completion",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "type", "validation", "required"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "type": {
+            "type": "string",
+            "enum": ["automated", "manual", "hybrid"]
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "expected": {},
+              "tolerance": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pattern": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "validator": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+                "maxLength": 100
+              }
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+            },
+            "maxItems": 20
+          }
+        }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "description": "Compliance rules for contract execution",
+      "properties": {
+        "linting": {
+          "type": "object",
+          "properties": {
+            "eslint": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "configFile": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9/_.-]+\\.(js|json|yaml|yml)$"
+                },
+                "maxErrors": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "maxWarnings": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "prettier": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "configFile": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9/_.-]+\\.(js|json|yaml|yml)$"
+                }
+              }
+            },
+            "custom": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "command"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "command": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "configFile": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9/_.-]+$"
+                  }
+                }
+              },
+              "maxItems": 10
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "statements": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "branches": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "functions": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "lines": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "enforceOn": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        "security": {
+          "type": "object",
+          "properties": {
+            "auditEnabled": {
+              "type": "boolean"
+            },
+            "maxCritical": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxHigh": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "owaspEnabled": {
+              "type": "boolean"
+            },
+            "secretScanEnabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "properties": {
+            "maxBuildTime": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "maxBundleSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxMemoryUsage": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxLatency": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "license": {
+          "type": "object",
+          "properties": {
+            "allowed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "maxItems": 100
+            },
+            "forbidden": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "maxItems": 100
+            },
+            "checkTransitive": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "description": "Execution context and environment",
+      "properties": {
+        "environment": {
+          "type": "object",
+          "properties": {
+            "nodeVersion": {
+              "type": "string",
+              "pattern": "^(>=|<=|>|<|\\^|~)?\\d+(\\.\\d+)?(\\.\\d+)?$"
+            },
+            "variables": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Z_][A-Z0-9_]*$": {
+                  "type": "string"
+                }
+              },
+              "maxProperties": 100
+            },
+            "os": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["linux", "darwin", "win32"]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "preHooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "command"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "continueOnError": {
+                "type": "boolean"
+              }
+            }
+          },
+          "maxItems": 20
+        },
+        "postHooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "command"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "continueOnError": {
+                "type": "boolean"
+              }
+            }
+          },
+          "maxItems": 20
+        },
+        "timeout": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7200
+            },
+            "test": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "build": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            }
+          }
+        },
+        "rollback": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "triggers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["test-failure", "build-failure", "compliance-violation", "timeout"]
+              },
+              "uniqueItems": true
+            },
+            "strategy": {
+              "type": "string",
+              "enum": ["git-revert", "git-reset", "custom"]
+            },
+            "command": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Custom extensions for domain-specific requirements"
+    }
+  }
+}

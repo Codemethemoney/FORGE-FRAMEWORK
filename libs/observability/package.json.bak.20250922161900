@@ -1,0 +1,261 @@
+{
+  "name": "@forge/observability",
+  "version": "1.0.0",
+  "description": "FORGE Framework comprehensive observability with OpenTelemetry, distributed tracing, metrics, and ultra-granular logging",
+  "keywords": [
+    "forge-framework",
+    "observability",
+    "opentelemetry",
+    "tracing",
+    "metrics",
+    "logging",
+    "telemetry",
+    "monitoring",
+    "distributed-tracing",
+    "performance",
+    "ultra-granular"
+  ],
+  "homepage": "https://github.com/forge-framework/forge#observability",
+  "bugs": {
+    "url": "https://github.com/forge-framework/forge/issues",
+    "email": "observability@forge-framework.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forge-framework/forge.git",
+    "directory": "libs/observability"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "FORGE Framework Team",
+    "email": "team@forge-framework.dev",
+    "url": "https://forge-framework.dev"
+  },
+  "contributors": [
+    {
+      "name": "Observability Team",
+      "email": "observability@forge-framework.dev"
+    }
+  ],
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tracing": {
+      "types": "./dist/tracing/index.d.ts",
+      "import": "./dist/tracing/index.mjs",
+      "require": "./dist/tracing/index.js"
+    },
+    "./metrics": {
+      "types": "./dist/metrics/index.d.ts",
+      "import": "./dist/metrics/index.mjs",
+      "require": "./dist/metrics/index.js"
+    },
+    "./logging": {
+      "types": "./dist/logging/index.d.ts",
+      "import": "./dist/logging/index.mjs",
+      "require": "./dist/logging/index.js"
+    },
+    "./instrumentation": {
+      "types": "./dist/instrumentation/index.d.ts",
+      "import": "./dist/instrumentation/index.mjs",
+      "require": "./dist/instrumentation/index.js"
+    },
+    "./exporters": {
+      "types": "./dist/exporters/index.d.ts",
+      "import": "./dist/exporters/index.mjs",
+      "require": "./dist/exporters/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "config",
+    "!src/**/*.test.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.bench.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "prebuild": "npm run clean && npm run lint",
+    "build": "npm run build:cjs && npm run build:esm && npm run build:types",
+    "build:cjs": "tsc --project tsconfig.cjs.json",
+    "build:esm": "tsc --project tsconfig.esm.json",
+    "build:types": "tsc --project tsconfig.types.json --emitDeclarationOnly",
+    "postbuild": "npm run verify:build",
+    "verify:build": "node scripts/verify-build.js",
+    "clean": "rimraf dist coverage .turbo .nyc_output",
+    "lint": "eslint . --ext .ts,.tsx --cache --cache-location .eslintcache",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json,md}\"",
+    "type-check": "tsc --noEmit",
+    "pretest": "npm run lint && npm run type-check",
+    "test": "jest --detectOpenHandles --forceExit",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --coverageReporters=text-lcov,html,json",
+    "test:unit": "jest --testPathPattern=unit",
+    "test:integration": "jest --testPathPattern=integration",
+    "test:e2e": "jest --testPathPattern=e2e",
+    "test:stress": "jest --testPathPattern=stress",
+    "benchmark": "ts-node benchmarks/observability-bench.ts",
+    "benchmark:overhead": "ts-node benchmarks/overhead-measurement.ts",
+    "benchmark:memory": "node --expose-gc benchmarks/memory-profile.js",
+    "audit": "npm audit --audit-level=moderate",
+    "audit:fix": "npm audit fix",
+    "security:check": "snyk test --severity-threshold=high",
+    "deps:check": "npm-check-updates --format group",
+    "deps:update": "npm-check-updates -u --target minor",
+    "prepublishOnly": "npm run build && npm run test:coverage && npm run audit",
+    "version": "conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md",
+    "postversion": "git push && git push --tags",
+    "docs": "typedoc --out docs src/index.ts",
+    "ci": "npm run lint && npm run type-check && npm run test:coverage && npm run build && npm run audit",
+    "dev:jaeger": "docker run -d --name jaeger -p 16686:16686 -p 14268:14268 jaegertracing/all-in-one:latest",
+    "dev:prometheus": "docker run -d --name prometheus -p 9090:9090 prom/prometheus:latest",
+    "dev:grafana": "docker run -d --name grafana -p 3000:3000 grafana/grafana:latest",
+    "dev:setup": "npm run dev:jaeger && npm run dev:prometheus && npm run dev:grafana",
+    "dev:teardown": "docker stop jaeger prometheus grafana && docker rm jaeger prometheus grafana"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "dependencies": {
+    "@opentelemetry/api": "^1.7.0",
+    "@opentelemetry/api-metrics": "^0.44.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.40.3",
+    "@opentelemetry/core": "^1.18.1",
+    "@opentelemetry/exporter-jaeger": "^1.18.1",
+    "@opentelemetry/exporter-prometheus": "^0.44.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.44.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.44.0",
+    "@opentelemetry/instrumentation": "^0.44.0",
+    "@opentelemetry/instrumentation-http": "^0.44.0",
+    "@opentelemetry/instrumentation-express": "^0.34.1",
+    "@opentelemetry/instrumentation-grpc": "^0.44.0",
+    "@opentelemetry/instrumentation-redis": "^0.37.1",
+    "@opentelemetry/instrumentation-pg": "^0.37.2",
+    "@opentelemetry/instrumentation-fs": "^0.9.1",
+    "@opentelemetry/resources": "^1.18.1",
+    "@opentelemetry/resource-detector-container": "^0.3.4",
+    "@opentelemetry/resource-detector-gcp": "^0.29.4",
+    "@opentelemetry/resource-detector-aws": "^1.3.4",
+    "@opentelemetry/sdk-logs": "^0.44.0",
+    "@opentelemetry/sdk-metrics": "^1.18.1",
+    "@opentelemetry/sdk-trace-node": "^1.18.1",
+    "@opentelemetry/semantic-conventions": "^1.18.1",
+    "pino": "^8.17.2",
+    "pino-pretty": "^10.3.1",
+    "pino-elasticsearch": "^7.2.0",
+    "correlation-id": "^4.0.0",
+    "cls-hooked": "^4.2.2"
+  },
+  "devDependencies": {
+    "@types/cls-hooked": "^4.3.8",
+    "@types/jest": "^29.5.11",
+    "@types/node": "^20.10.5",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "conventional-changelog-cli": "^4.1.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-security": "^2.1.0",
+    "jest": "^29.7.0",
+    "npm-check-updates": "^16.14.12",
+    "prettier": "^3.1.1",
+    "rimraf": "^5.0.5",
+    "snyk": "^1.1266.0",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.2",
+    "typedoc": "^0.25.4",
+    "typescript": "^5.3.3"
+  },
+  "peerDependencies": {
+    ""@forge/common": "workspace:*",
+    ""@forge/tcode-core": "workspace:*"
+  },
+  "optionalDependencies": {
+    "@opentelemetry/instrumentation-dns": "^0.32.5",
+    "@opentelemetry/instrumentation-net": "^0.32.5",
+    "@opentelemetry/exporter-zipkin": "^1.18.1",
+    "@opentelemetry/exporter-otlp-grpc-logs": "^0.44.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/src"],
+    "testMatch": ["**/__tests__/**/*.ts", "**/*.test.ts", "**/*.spec.ts"],
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/**/*.d.ts",
+      "!src/**/*.test.ts",
+      "!src/**/*.spec.ts",
+      "!src/**/index.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 85,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
+    "coverageReporters": ["text", "lcov", "html", "json"],
+    "setupFilesAfterEnv": ["<rootDir>/test/setup.ts"],
+    "testTimeout": 30000,
+    "globals": {
+      "FORGE_ENV": "test",
+      "FORGE_TELEMETRY": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "tag": "latest"
+  },
+  "forge": {
+    "type": "library",
+    "category": "observability",
+    "tier": "critical",
+    "owner": "observability-team",
+    "sla": {
+      "availability": "99.99%",
+      "performance": {
+        "trace_overhead": "<2%",
+        "metric_collection": "<1ms",
+        "log_processing": "<5ms",
+        "span_creation": "<0.1ms"
+      }
+    },
+    "features": {
+      "distributedTracing": true,
+      "metricsCollection": true,
+      "structuredLogging": true,
+      "correlationTracking": true,
+      "automaticInstrumentation": true,
+      "customInstrumentation": true,
+      "realTimeMonitoring": true,
+      "alerting": true,
+      "dashboards": true
+    },
+    "compliance": {
+      "gdpr": true,
+      "hipaa": false,
+      "sox": true,
+      "dataRetention": "90days"
+    }
+  }
+}

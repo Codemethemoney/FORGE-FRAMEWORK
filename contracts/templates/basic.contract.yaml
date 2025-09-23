@@ -1,0 +1,89 @@
+# US-A Contract Template: Basic
+# Use this template as a starting point for new contracts
+# Replace all placeholders marked with {{ }} with actual values
+
+metadata:
+  id: "{{CONTRACT_ID}}"  # Will be auto-generated if not provided
+  version: "1.0.0"
+  timestamp: "{{TIMESTAMP}}"  # ISO 8601 format
+  author:
+    name: "{{AUTHOR_NAME}}"
+    email: "{{AUTHOR_EMAIL}}"
+  status: "draft"  # Options: draft, proposed, approved, active, completed, rejected
+  priority: "medium"  # Options: critical, high, medium, low
+  tags:
+    - "{{TAG1}}"
+    - "{{TAG2}}"
+
+intent:
+  problem:
+    summary: "{{PROBLEM_SUMMARY}}"  # 10-200 characters
+    description: "{{PROBLEM_DESCRIPTION}}"  # 20-2000 characters
+    currentState: "{{CURRENT_STATE}}"
+    impact: "{{IMPACT}}"
+    affectedEntities:
+      - "{{ENTITY1}}"
+      - "{{ENTITY2}}"
+  
+  solution:
+    summary: "{{SOLUTION_SUMMARY}}"  # 10-200 characters
+    approach: "{{SOLUTION_APPROACH}}"  # 20-2000 characters
+    expectedOutcome: "{{EXPECTED_OUTCOME}}"  # 10-1000 characters
+    rationale: "{{RATIONALE}}"
+  
+  metrics:
+    - name: "{{METRIC_NAME}}"
+      current: "{{CURRENT_VALUE}}"
+      target: "{{TARGET_VALUE}}"
+      unit: "{{UNIT}}"
+      measurement: "{{HOW_TO_MEASURE}}"
+
+scope:
+  included:
+    files:
+      - "{{FILE_PATH1}}"
+      - "{{FILE_PATH2}}"
+    directories:
+      - "{{DIR_PATH1}}/"
+    patterns:
+      - "{{PATTERN1}}"
+    languages:
+      - "typescript"
+  
+  excluded:
+    directories:
+      - "node_modules/"
+      - "dist/"
+
+acceptanceCriteria:
+  - id: "{{CRITERION_ID}}"
+    description: "{{CRITERION_DESCRIPTION}}"  # 10-500 characters
+    type: "automated"  # Options: automated, manual, hybrid
+    validation:
+      command: "{{TEST_COMMAND}}"
+      expected: "{{EXPECTED_RESULT}}"
+    required: true
+    weight: 100
+
+compliance:
+  coverage:
+    statements: 95
+    branches: 90
+    functions: 95
+    lines: 95
+  
+  security:
+    auditEnabled: true
+    maxCritical: 0
+    maxHigh: 0
+
+execution:
+  environment:
+    nodeVersion: ">=18.0.0"
+  
+  rollback:
+    enabled: true
+    triggers:
+      - "test-failure"
+      - "build-failure"
+    strategy: "git-revert"

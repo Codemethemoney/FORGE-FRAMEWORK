@@ -1,0 +1,6 @@
+{
+  "name": "@forge/shared",
+  "version": "1.0.0",
+  "description": "Placeholder for shared utilities",
+  "main": "index.js"
+}

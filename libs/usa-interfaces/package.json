@@ -1,0 +1,29 @@
+{
+  "name": "@forge/usa-interfaces",
+  "version": "1.0.0",
+  "description": "USA Deployment System Interface Definitions - Dependency-free interfaces",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "usa",
+    "deployment",
+    "interfaces",
+    "orchestration",
+    "forge"
+  ],
+  "author": "FORGE Framework Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.11.19",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

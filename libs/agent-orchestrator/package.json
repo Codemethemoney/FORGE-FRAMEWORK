@@ -1,0 +1,64 @@
+{
+  "name": "@forge/agent-orchestrator",
+  "version": "1.0.0",
+  "description": "Agent orchestration and task coordination system",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "agent",
+    "orchestrator",
+    "task",
+    "coordination",
+    "workflow",
+    "bmad",
+    "decomposition",
+    "planning",
+    "allocation",
+    "monitoring",
+    "recovery"
+  ],
+  "author": "TCODE",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/agent-core": "workspace:*",
+    "@forge/agent-tasks": "workspace:*",
+    "@forge/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.5.0",
+    "rimraf": "^5.0.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tcode/forge-framework.git",
+    "directory": "libs/agent-orchestrator"
+  },
+  "bugs": {
+    "url": "https://github.com/tcode/forge-framework/issues"
+  },
+  "homepage": "https://github.com/tcode/forge-framework#readme"
+}

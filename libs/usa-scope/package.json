@@ -1,0 +1,32 @@
+{
+  "name": "@forge/usa-scope",
+  "version": "1.0.0",
+  "description": "Scope boundary calculator for US-A contracts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext ts"
+  },
+  "dependencies": {
+    "@forge/usa-contracts": "workspace:*",
+    "simple-git": "^3.25.0",
+    "minimatch": "^9.0.5",
+    "glob": "^10.4.5",
+    "diff": "^5.2.0",
+    "ignore": "^5.3.1",
+    "multimatch": "^7.0.0",
+    "lodash": "^4.17.21",
+    "micromatch": "^4.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/minimatch": "^5.1.2",
+    "@types/diff": "^5.2.1",
+    "@types/lodash": "^4.14.202",
+    "@types/micromatch": "^4.0.7"
+  }
+}

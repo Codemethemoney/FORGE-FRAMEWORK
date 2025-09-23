@@ -1,0 +1,235 @@
+{
+  "name": "@forge/crypto",
+  "version": "1.0.0",
+  "description": "FORGE Framework cryptographic utilities with deterministic operations, provenance signatures, and zero-knowledge proofs",
+  "keywords": [
+    "forge-framework",
+    "crypto",
+    "libsodium",
+    "tweetnacl",
+    "ed25519",
+    "encryption",
+    "signatures",
+    "hashing",
+    "zkp",
+    "provenance",
+    "deterministic-crypto"
+  ],
+  "homepage": "https://github.com/forge-framework/forge#crypto",
+  "bugs": {
+    "url": "https://github.com/forge-framework/forge/issues",
+    "email": "security@forge-framework.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forge-framework/forge.git",
+    "directory": "libs/crypto"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "FORGE Framework Team",
+    "email": "team@forge-framework.dev",
+    "url": "https://forge-framework.dev"
+  },
+  "contributors": [
+    {
+      "name": "Crypto Team",
+      "email": "crypto@forge-framework.dev"
+    }
+  ],
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./sodium": {
+      "types": "./dist/sodium/index.d.ts",
+      "import": "./dist/sodium/index.mjs",
+      "require": "./dist/sodium/index.js"
+    },
+    "./ed25519": {
+      "types": "./dist/ed25519/index.d.ts",
+      "import": "./dist/ed25519/index.mjs",
+      "require": "./dist/ed25519/index.js"
+    },
+    "./provenance": {
+      "types": "./dist/provenance/index.d.ts",
+      "import": "./dist/provenance/index.mjs",
+      "require": "./dist/provenance/index.js"
+    },
+    "./zkp": {
+      "types": "./dist/zkp/index.d.ts",
+      "import": "./dist/zkp/index.mjs",
+      "require": "./dist/zkp/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.bench.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "prebuild": "npm run clean && npm run lint",
+    "build": "npm run build:cjs && npm run build:esm && npm run build:types",
+    "build:cjs": "tsc --project tsconfig.cjs.json",
+    "build:esm": "tsc --project tsconfig.esm.json",
+    "build:types": "tsc --project tsconfig.types.json --emitDeclarationOnly",
+    "postbuild": "npm run verify:build",
+    "verify:build": "node scripts/verify-build.js",
+    "clean": "rimraf dist coverage .turbo .nyc_output",
+    "lint": "eslint . --ext .ts,.tsx --cache --cache-location .eslintcache",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json,md}\"",
+    "type-check": "tsc --noEmit",
+    "pretest": "npm run lint && npm run type-check",
+    "test": "jest --detectOpenHandles --forceExit",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --coverageReporters=text-lcov,html,json",
+    "test:unit": "jest --testPathPattern=unit",
+    "test:integration": "jest --testPathPattern=integration",
+    "test:security": "npm audit && npm run test:crypto-vectors",
+    "test:crypto-vectors": "ts-node test/crypto-test-vectors.ts",
+    "test:deterministic": "FORGE_DETERMINISTIC=true npm test",
+    "benchmark": "ts-node benchmarks/crypto-bench.ts",
+    "benchmark:compare": "ts-node benchmarks/compare-implementations.ts",
+    "benchmark:memory": "node --expose-gc benchmarks/memory-profile.js",
+    "audit": "npm audit --audit-level=moderate",
+    "audit:fix": "npm audit fix",
+    "security:check": "snyk test --severity-threshold=high",
+    "deps:check": "npm-check-updates --format group",
+    "deps:update": "npm-check-updates -u --target minor",
+    "prepublishOnly": "npm run build && npm run test:coverage && npm run audit",
+    "version": "conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md",
+    "postversion": "git push && git push --tags",
+    "docs": "typedoc --out docs src/index.ts",
+    "ci": "npm run lint && npm run type-check && npm run test:coverage && npm run build && npm run audit"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "dependencies": {
+    "@noble/ed25519": "^2.0.0",
+    "@noble/secp256k1": "^2.0.0",
+    "@stablelib/xchacha20poly1305": "^1.0.1",
+    "argon2": "^0.31.2",
+    "libsodium-wrappers": "^0.7.13",
+    "libsodium-wrappers-sumo": "^0.7.13",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1",
+    "@forge/common": "workspace:*",
+    "@forge/tcode-core": "workspace:*",
+    "@forge/hardware-crypto": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "@types/libsodium-wrappers": "^0.7.13",
+    "@types/node": "^20.10.5",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "conventional-changelog-cli": "^4.1.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-security": "^2.1.0",
+    "jest": "^29.7.0",
+    "npm-check-updates": "^16.14.12",
+    "prettier": "^3.1.1",
+    "rimraf": "^5.0.5",
+    "snyk": "^1.1266.0",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.2",
+    "typedoc": "^0.25.4",
+    "typescript": "^5.3.3"
+  },
+  "peerDependencies": {},
+  "optionalDependencies": {},
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.ts",
+      "**/*.test.ts",
+      "**/*.spec.ts"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/**/*.d.ts",
+      "!src/**/*.test.ts",
+      "!src/**/*.spec.ts",
+      "!src/**/index.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 90,
+        "functions": 95,
+        "lines": 95,
+        "statements": 95
+      }
+    },
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html",
+      "json"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/setup.ts"
+    ],
+    "testTimeout": 30000,
+    "globals": {
+      "FORGE_ENV": "test",
+      "FORGE_DETERMINISTIC": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "tag": "latest"
+  },
+  "forge": {
+    "type": "library",
+    "category": "security",
+    "tier": "critical",
+    "owner": "crypto-team",
+    "sla": {
+      "availability": "99.99%",
+      "performance": {
+        "sign": "<10ms",
+        "verify": "<5ms",
+        "hash": "<1ms",
+        "encrypt": "<20ms",
+        "decrypt": "<20ms"
+      }
+    },
+    "compliance": {
+      "fips": false,
+      "commonCriteria": false,
+      "cryptoAgility": true
+    },
+    "features": {
+      "deterministicOperations": true,
+      "constantTimeOperations": true,
+      "sidechannelResistant": true,
+      "quantumResistant": false
+    }
+  }
+}

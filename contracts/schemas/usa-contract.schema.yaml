@@ -1,0 +1,599 @@
+# US-A Contract YAML Schema
+# Zero-ambiguity contract specification for deterministic validation
+# This schema defines the structure for US-A contracts in YAML format
+# It provides the same validation as the JSON schema but in YAML syntax
+
+$schema: http://json-schema.org/draft-07/schema#
+$id: https://forge-framework.dev/schemas/usa-contract.schema.yaml
+title: US-A Contract Schema
+description: Zero-ambiguity contract specification for deterministic validation
+type: object
+required:
+  - metadata
+  - intent
+  - scope
+  - acceptanceCriteria
+additionalProperties: false
+
+definitions:
+  uuid:
+    type: string
+    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+  
+  semver:
+    type: string
+    pattern: ^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$
+  
+  tcodeUri:
+    type: string
+    pattern: ^tcode://[a-z0-9]+/[a-zA-Z0-9/_.-]+$
+  
+  blake3Hash:
+    type: string
+    pattern: ^[a-f0-9]{64}$
+
+properties:
+  metadata:
+    type: object
+    description: Contract metadata for tracking and versioning
+    required:
+      - id
+      - version
+      - timestamp
+      - author
+      - status
+    properties:
+      id:
+        $ref: '#/definitions/uuid'
+        description: UUID v4 identifier
+      
+      version:
+        $ref: '#/definitions/semver'
+        description: Semantic version
+      
+      timestamp:
+        type: string
+        format: date-time
+        description: ISO 8601 timestamp
+      
+      author:
+        type: object
+        required:
+          - name
+        properties:
+          name:
+            type: string
+            minLength: 1
+            maxLength: 100
+          email:
+            type: string
+            format: email
+          tcodeUri:
+            $ref: '#/definitions/tcodeUri'
+      
+      parentId:
+        $ref: '#/definitions/uuid'
+      
+      tags:
+        type: array
+        maxItems: 20
+        items:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]*$
+          minLength: 1
+          maxLength: 50
+      
+      priority:
+        type: string
+        enum:
+          - critical
+          - high
+          - medium
+          - low
+      
+      status:
+        type: string
+        enum:
+          - draft
+          - proposed
+          - approved
+          - active
+          - completed
+          - rejected
+      
+      contentHash:
+        $ref: '#/definitions/blake3Hash'
+        description: BLAKE3 hash of contract content
+
+  intent:
+    type: object
+    description: Intent structure defining the problem and solution
+    required:
+      - problem
+      - solution
+    properties:
+      problem:
+        type: object
+        required:
+          - summary
+          - description
+        properties:
+          summary:
+            type: string
+            minLength: 10
+            maxLength: 200
+          description:
+            type: string
+            minLength: 20
+            maxLength: 2000
+          currentState:
+            type: string
+            maxLength: 1000
+          impact:
+            type: string
+            maxLength: 1000
+          affectedEntities:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              minLength: 1
+              maxLength: 100
+      
+      solution:
+        type: object
+        required:
+          - summary
+          - approach
+          - expectedOutcome
+        properties:
+          summary:
+            type: string
+            minLength: 10
+            maxLength: 200
+          approach:
+            type: string
+            minLength: 20
+            maxLength: 2000
+          expectedOutcome:
+            type: string
+            minLength: 10
+            maxLength: 1000
+          alternatives:
+            type: array
+            maxItems: 10
+            items:
+              type: string
+              maxLength: 500
+          rationale:
+            type: string
+            maxLength: 1000
+      
+      metrics:
+        type: array
+        maxItems: 20
+        items:
+          type: object
+          required:
+            - name
+            - target
+          properties:
+            name:
+              type: string
+              minLength: 1
+              maxLength: 100
+            current:
+              oneOf:
+                - type: number
+                - type: string
+            target:
+              oneOf:
+                - type: number
+                - type: string
+            unit:
+              type: string
+              maxLength: 50
+            measurement:
+              type: string
+              maxLength: 500
+
+  scope:
+    type: object
+    description: Scope boundaries defining what is included/excluded
+    required:
+      - included
+    properties:
+      included:
+        type: object
+        properties:
+          files:
+            type: array
+            maxItems: 1000
+            items:
+              type: string
+              pattern: ^[a-zA-Z0-9/_.-]+$
+          directories:
+            type: array
+            maxItems: 100
+            items:
+              type: string
+              pattern: ^[a-zA-Z0-9/_.-]+/?$
+          patterns:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+          languages:
+            type: array
+            maxItems: 20
+            items:
+              type: string
+              enum:
+                - typescript
+                - javascript
+                - python
+                - go
+                - rust
+                - java
+                - csharp
+                - cpp
+                - c
+                - html
+                - css
+                - scss
+                - yaml
+                - json
+                - xml
+                - markdown
+          extensions:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              pattern: ^\.[a-z0-9]+$
+      
+      excluded:
+        type: object
+        properties:
+          files:
+            type: array
+            maxItems: 1000
+            items:
+              type: string
+              pattern: ^[a-zA-Z0-9/_.-]+$
+          directories:
+            type: array
+            maxItems: 100
+            items:
+              type: string
+              pattern: ^[a-zA-Z0-9/_.-]+/?$
+          patterns:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+      
+      dependencies:
+        type: object
+        properties:
+          direct:
+            type: boolean
+          transitive:
+            type: boolean
+          packages:
+            type: array
+            maxItems: 500
+            items:
+              type: string
+              pattern: ^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$
+      
+      maxDepth:
+        type: integer
+        minimum: 1
+        maximum: 100
+      
+      tcodeRefs:
+        type: array
+        maxItems: 100
+        items:
+          $ref: '#/definitions/tcodeUri'
+
+  acceptanceCriteria:
+    type: array
+    description: Acceptance criteria for contract completion
+    minItems: 1
+    maxItems: 100
+    items:
+      type: object
+      required:
+        - id
+        - description
+        - type
+        - validation
+        - required
+      properties:
+        id:
+          type: string
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*$
+          minLength: 1
+          maxLength: 50
+        description:
+          type: string
+          minLength: 10
+          maxLength: 500
+        type:
+          type: string
+          enum:
+            - automated
+            - manual
+            - hybrid
+        validation:
+          type: object
+          properties:
+            command:
+              type: string
+              maxLength: 1000
+            expected: {}
+            tolerance:
+              type: number
+              minimum: 0
+            pattern:
+              type: string
+              maxLength: 500
+            validator:
+              type: string
+              pattern: ^[a-zA-Z_][a-zA-Z0-9_]*$
+              maxLength: 100
+        required:
+          type: boolean
+        weight:
+          type: number
+          minimum: 0
+          maximum: 100
+        dependsOn:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*$
+
+  compliance:
+    type: object
+    description: Compliance rules for contract execution
+    properties:
+      linting:
+        type: object
+        properties:
+          eslint:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              configFile:
+                type: string
+                pattern: ^[a-zA-Z0-9/_.-]+\.(js|json|yaml|yml)$
+              maxErrors:
+                type: integer
+                minimum: 0
+              maxWarnings:
+                type: integer
+                minimum: 0
+          prettier:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              configFile:
+                type: string
+                pattern: ^[a-zA-Z0-9/_.-]+\.(js|json|yaml|yml)$
+          custom:
+            type: array
+            maxItems: 10
+            items:
+              type: object
+              required:
+                - name
+                - command
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                command:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                configFile:
+                  type: string
+                  pattern: ^[a-zA-Z0-9/_.-]+$
+      
+      coverage:
+        type: object
+        properties:
+          statements:
+            type: number
+            minimum: 0
+            maximum: 100
+          branches:
+            type: number
+            minimum: 0
+            maximum: 100
+          functions:
+            type: number
+            minimum: 0
+            maximum: 100
+          lines:
+            type: number
+            minimum: 0
+            maximum: 100
+          enforceOn:
+            type: array
+            maxItems: 100
+            items:
+              type: string
+      
+      security:
+        type: object
+        properties:
+          auditEnabled:
+            type: boolean
+          maxCritical:
+            type: integer
+            minimum: 0
+          maxHigh:
+            type: integer
+            minimum: 0
+          owaspEnabled:
+            type: boolean
+          secretScanEnabled:
+            type: boolean
+      
+      performance:
+        type: object
+        properties:
+          maxBuildTime:
+            type: number
+            minimum: 0
+            maximum: 3600
+          maxBundleSize:
+            type: integer
+            minimum: 0
+          maxMemoryUsage:
+            type: integer
+            minimum: 0
+          maxLatency:
+            type: number
+            minimum: 0
+      
+      license:
+        type: object
+        properties:
+          allowed:
+            type: array
+            maxItems: 100
+            items:
+              type: string
+              minLength: 1
+              maxLength: 50
+          forbidden:
+            type: array
+            maxItems: 100
+            items:
+              type: string
+              minLength: 1
+              maxLength: 50
+          checkTransitive:
+            type: boolean
+
+  execution:
+    type: object
+    description: Execution context and environment
+    properties:
+      environment:
+        type: object
+        properties:
+          nodeVersion:
+            type: string
+            pattern: ^(>=|<=|>|<|\^|~)?\d+(\.\d+)?(\.\d+)?$
+          variables:
+            type: object
+            patternProperties:
+              ^[A-Z_][A-Z0-9_]*$:
+                type: string
+            maxProperties: 100
+          os:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              enum:
+                - linux
+                - darwin
+                - win32
+      
+      preHooks:
+        type: array
+        maxItems: 20
+        items:
+          type: object
+          required:
+            - name
+            - command
+          properties:
+            name:
+              type: string
+              minLength: 1
+              maxLength: 50
+            command:
+              type: string
+              minLength: 1
+              maxLength: 1000
+            continueOnError:
+              type: boolean
+      
+      postHooks:
+        type: array
+        maxItems: 20
+        items:
+          type: object
+          required:
+            - name
+            - command
+          properties:
+            name:
+              type: string
+              minLength: 1
+              maxLength: 50
+            command:
+              type: string
+              minLength: 1
+              maxLength: 1000
+            continueOnError:
+              type: boolean
+      
+      timeout:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 1
+            maximum: 7200
+          test:
+            type: integer
+            minimum: 1
+            maximum: 600
+          build:
+            type: integer
+            minimum: 1
+            maximum: 3600
+      
+      rollback:
+        type: object
+        required:
+          - enabled
+        properties:
+          enabled:
+            type: boolean
+          triggers:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              enum:
+                - test-failure
+                - build-failure
+                - compliance-violation
+                - timeout
+          strategy:
+            type: string
+            enum:
+              - git-revert
+              - git-reset
+              - custom
+          command:
+            type: string
+            maxLength: 1000
+
+  extensions:
+    type: object
+    description: Custom extensions for domain-specific requirements
