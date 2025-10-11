@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": ["Edit", "Bash(git:*)", "Bash(pnpm:*)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)"]
+  },
+  "additionalDirectories": [
+    "/Users/garyoleary/T-Code US-A/BMAD-METHOD"
+  ]
+}
