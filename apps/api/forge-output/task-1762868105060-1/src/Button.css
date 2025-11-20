@@ -1,0 +1,235 @@
+/* Base button styles */
+.btn {
+  /* Layout and spacing */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  
+  /* Visual styling */
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  
+  /* Smooth transitions for interactive effects */
+  transition: all 0.2s ease-in-out;
+  
+  /* Remove default button styling */
+  background: none;
+  outline: none;
+  
+  /* Prevent text selection */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Focus styles for accessibility */
+.btn:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Size variants */
+.btn--small {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  min-height: 2rem;
+}
+
+.btn--medium {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  min-height: 2.5rem;
+}
+
+.btn--large {
+  padding: 1rem 2rem;
+  font-size: 1.125rem;
+  min-height: 3rem;
+}
+
+/* Primary variant */
+.btn--primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.btn--primary:hover:not(.btn--disabled) {
+  background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn--primary:active:not(.btn--disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2);
+}
+
+/* Secondary variant */
+.btn--secondary {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.btn--secondary:hover:not(.btn--disabled) {
+  background: linear-gradient(135deg, #ec4899 0%, #ef4444 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.3);
+}
+
+.btn--secondary:active:not(.btn--disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(240, 147, 251, 0.2);
+}
+
+/* Outline variant */
+.btn--outline {
+  background: transparent;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.btn--outline:hover:not(.btn--disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn--outline:active:not(.btn--disabled) {
+  background: #f3f4f6;
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Danger variant */
+.btn--danger {
+  background: linear-gradient(135deg, #fe6b8b 0%, #ff8a80 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.btn--danger:hover:not(.btn--disabled) {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(254, 107, 139, 0.3);
+}
+
+.btn--danger:active:not(.btn--disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(254, 107, 139, 0.2);
+}
+
+/* Disabled state */
+.btn--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn--disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .btn--small {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    min-height: 1.875rem;
+  }
+
+  .btn--medium {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    min-height: 2.25rem;
+  }
+
+  .btn--large {
+    padding: 0.875rem 1.75rem;
+    font-size: 1.0625rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .btn--small {
+    min-height: 2.25rem;
+  }
+
+  .btn--medium {
+    min-height: 2.75rem;
+  }
+
+  .btn--large {
+    min-height: 3.25rem;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn {
+    border-width: 2px;
+  }
+  
+  .btn--primary,
+  .btn--secondary,
+  .btn--danger {
+    border-color: currentColor;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  
+  .btn:hover:not(.btn--disabled) {
+    transform: none;
+  }
+  
+  .btn:active:not(.btn--disabled) {
+    transform: none;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .btn--outline {
+    color: #e5e7eb;
+    border-color: #4b5563;
+  }
+  
+  .btn--outline:hover:not(.btn--disabled) {
+    background: #374151;
+    border-color: #6b7280;
+    color: #f9fafb;
+  }
+  
+  .btn--outline:active:not(.btn--disabled) {
+    background: #4b5563;
+  }
+}

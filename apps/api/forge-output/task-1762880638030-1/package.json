@@ -1,0 +1,39 @@
+{
+  "name": "simple-calculator",
+  "version": "1.0.0",
+  "description": "A simple calculator with add and multiply functions",
+  "main": "src/calculator.js",
+  "scripts": {
+    "start": "node -e \"const express = require('express'); const app = express(); app.use(express.static('.')); app.listen(3000, () => console.log('Calculator running at http://localhost:3000'));\"",
+    "test": "node tests/calculator.test.js",
+    "dev": "live-server --port=3000",
+    "build": "echo 'No build step required for vanilla JS'",
+    "lint": "eslint src/**/*.js",
+    "format": "prettier --write src/**/*.js"
+  },
+  "keywords": [
+    "calculator",
+    "javascript",
+    "functional-programming",
+    "math",
+    "arithmetic"
+  ],
+  "author": "Production Calculator Team",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^2.8.0",
+    "live-server": "^1.2.2"
+  },
+  "dependencies": {
+    "express": "^4.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/simple-calculator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/simple-calculator/issues"
+  },
+  "homepage": "https://github.com/your-username/simple-calculator#readme"
+}

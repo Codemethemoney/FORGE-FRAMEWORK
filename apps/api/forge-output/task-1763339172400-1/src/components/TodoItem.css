@@ -1,0 +1,165 @@
+.todo-item {
+  border-bottom: 1px solid #f3f4f6;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-item:hover {
+  background: #f8fafc;
+}
+
+.todo-item.completed {
+  opacity: 0.7;
+}
+
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  color: #6b7280;
+}
+
+.todo-content {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  gap: 1rem;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+  background: rgba(79, 70, 229, 0.1);
+}
+
+.toggle-btn:focus {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d1d5db;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  background: #ffffff;
+}
+
+.checkbox.checked {
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.checkmark {
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.todo-text-container {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.todo-text {
+  font-size: 1rem;
+  color: #374151;
+  line-height: 1.4;
+  word-wrap: break-word;
+  font-weight: 500;
+}
+
+.todo-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-weight: normal;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: all 0.2s ease;
+  opacity: 0;
+}
+
+.todo-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.delete-btn:focus {
+  opacity: 1;
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+.delete-icon {
+  font-weight: bold;
+  display: block;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .todo-content {
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  
+  .delete-btn {
+    opacity: 1; /* Always visible on mobile */
+    padding: 0.625rem;
+  }
+  
+  .todo-text {
+    font-size: 0.95rem;
+  }
+  
+  .todo-date {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .todo-content {
+    padding: 0.875rem;
+  }
+  
+  .checkbox {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .checkmark {
+    font-size: 0.7rem;
+  }
+}

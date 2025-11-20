@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2025-11-16T12:39:31.304Z",
+  "projects": {
+    "my-calculator-app": {
+      "name": "My Calculator App",
+      "slug": "my-calculator-app",
+      "hash": "e2s3eo",
+      "created": "2025-11-11T17:38:43.933Z",
+      "lastModified": "2025-11-11T18:27:52.335Z",
+      "currentRevision": 2,
+      "revisions": [
+        {
+          "number": 2,
+          "created": "2025-11-11T18:27:52.335Z",
+          "description": "Add a subtract function",
+          "filesCreated": [],
+          "folderPath": null
+        }
+      ],
+      "metadata": {}
+    },
+    "weather-app": {
+      "name": "Weather App",
+      "slug": "weather-app",
+      "hash": "1iv5ee",
+      "created": "2025-11-11T19:19:39.777Z",
+      "lastModified": "2025-11-16T12:38:36.741Z",
+      "currentRevision": 4,
+      "revisions": [
+        {
+          "number": 2,
+          "created": "2025-11-11T19:29:34.918Z",
+          "description": "add to my weather app project the following critical missing components to make it fully functional ",
+          "filesCreated": [],
+          "folderPath": null
+        },
+        {
+          "number": 3,
+          "created": "2025-11-11T19:35:54.879Z",
+          "description": "add to my weather app project the following critical missing components to make it fully functional ",
+          "filesCreated": [
+            "src/index.tsx",
+            "src/components/WeatherCard.tsx",
+            "src/components/WeatherCard.css",
+            "tsconfig.json",
+            ".env.example",
+            "src/App.test.tsx",
+            "README.md",
+            "README.md",
+            "generated.test.ts"
+          ],
+          "folderPath": "/Users/garyoleary/T-Code US-A/forge-framework/apps/api/forge-output/weather-app-1iv5ee-3"
+        },
+        {
+          "number": 4,
+          "created": "2025-11-16T12:38:36.741Z",
+          "description": "Can you please go through this app and make sure it is 100% deployable and ready? And it is a clone ",
+          "filesCreated": [],
+          "folderPath": "/Users/garyoleary/T-Code US-A/forge-framework/apps/api/forge-output/weather-app-1iv5ee-4"
+        }
+      ],
+      "metadata": {}
+    }
+  }
+}

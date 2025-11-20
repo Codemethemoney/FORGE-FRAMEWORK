@@ -1,0 +1,68 @@
+import { BaseAgent } from '../base/base-agent';
+import { AgentConfig, AgentContext, AgentMessage, AgentResult, AgentTask } from '../types';
+interface MemoryStats {
+    totalEntries: number;
+    shortTermCount: number;
+    longTermCount: number;
+    workingCount: number;
+    totalSize: number;
+    hitRate: number;
+    evictionCount: number;
+    averageAccessTime: number;
+}
+export declare class MemoryAgent extends BaseAgent {
+    private readonly shortTermMemory;
+    private readonly longTermMemory;
+    private readonly workingMemory;
+    private readonly contextSnapshots;
+    private readonly accessLog;
+    private hitCount;
+    private missCount;
+    private evictionCount;
+    private totalAccessTime;
+    private accessCount;
+    private readonly maxShortTermSize;
+    private readonly maxLongTermSize;
+    private readonly maxWorkingSize;
+    private cleanupInterval?;
+    private compactionInterval?;
+    constructor(config?: Partial<AgentConfig>);
+    protected onInitialize(context: AgentContext): Promise<void>;
+    protected onStart(): Promise<void>;
+    protected onPause(): Promise<void>;
+    protected onResume(): Promise<void>;
+    protected onShutdown(): Promise<void>;
+    protected onCanHandle(task: AgentTask): boolean;
+    protected onPlan(task: AgentTask): Promise<AgentTask[]>;
+    protected onExecute(task: AgentTask): Promise<AgentResult>;
+    protected onValidate(result: AgentResult): Promise<boolean>;
+    protected onSend(message: AgentMessage): Promise<void>;
+    protected onReceive(message: AgentMessage): Promise<void>;
+    private storeMemory;
+    private retrieveMemory;
+    private queryMemory;
+    private createSnapshot;
+    private restoreSnapshot;
+    private analyzeMemory;
+    private compactMemory;
+    private optimizeMemory;
+    private getMemoryStore;
+    private matchesQuery;
+    private calculateChecksum;
+    private calculateTotalSize;
+    private ensureMemoryLimit;
+    private promoteToLongTerm;
+    private performCleanup;
+    private performCompaction;
+    private persistCriticalMemory;
+    private createSubtask;
+    private handleStore;
+    private handleRetrieve;
+    private handleQuery;
+    private handleSnapshot;
+    private handleRestore;
+    getMemoryStats(): MemoryStats;
+    private isMemoryQuery;
+}
+export {};
+//# sourceMappingURL=memory-agent.d.ts.map

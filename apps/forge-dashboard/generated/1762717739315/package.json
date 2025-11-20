@@ -1,0 +1,14 @@
+{
+  "name": "createareacttodoappl",
+  "version": "1.0.0",
+  "description": "Create a React Todo application",
+  "dependencies": {
+    "react": "latest",
+    "typescript": "latest"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "jest"
+  }
+}

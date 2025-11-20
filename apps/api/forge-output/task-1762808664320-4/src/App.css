@@ -1,0 +1,427 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+  min-height: 100vh;
+}
+
+.app {
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  max-width: 800px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* Header Styles */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  font-size: 2.5rem;
+  color: #2d3436;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: #636e72;
+  font-size: 1.1rem;
+  font-weight: 300;
+}
+
+/* Search Form Styles */
+.search-form {
+  margin-bottom: 25px;
+}
+
+.search-input-container {
+  display: flex;
+  gap: 10px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.search-input {
+  flex: 1;
+  padding: 15px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 15px;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #74b9ff;
+  box-shadow: 0 0 0 3px rgba(116, 185, 255, 0.1);
+}
+
+.search-button {
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+  border: none;
+  border-radius: 15px;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 60px;
+}
+
+.search-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(116, 185, 255, 0.4);
+}
+
+.search-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Unit Toggle Styles */
+.unit-toggle {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.unit-button {
+  padding: 10px 20px;
+  border: 2px solid #ddd;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.unit-button:first-child {
+  border-top-left-radius: 25px;
+  border-bottom-left-radius: 25px;
+}
+
+.unit-button:last-child {
+  border-top-right-radius: 25px;
+  border-bottom-right-radius: 25px;
+  border-left: none;
+}
+
+.unit-button.active {
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+  color: white;
+  border-color: #74b9ff;
+}
+
+.unit-button:hover:not(.active) {
+  background: #f8f9fa;
+}
+
+/* Error Message Styles */
+.error-message {
+  background: linear-gradient(135deg, #ff7675, #e17055);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Loading Styles */
+.loading-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #e9ecef;
+  border-top: 4px solid #74b9ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Current Weather Styles */
+.current-weather {
+  background: linear-gradient(135deg, #a8e6cf, #88d8a3);
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 30px;
+  text-align: center;
+  color: #2d3436;
+}
+
+.weather-city {
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.weather-icon {
+  font-size: 4rem;
+}
+
+.weather-temp {
+  font-size: 4rem;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+}
+
+.temp-unit {
+  font-size: 1.5rem;
+  margin-left: 5px;
+  margin-top: 5px;
+}
+
+.weather-description {
+  font-size: 1.3rem;
+  margin-bottom: 25px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+.detail-item {
+  background: rgba(255, 255, 255, 0.3);
+  padding: 15px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+  opacity: 0.8;
+}
+
+.detail-value {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Forecast Styles */
+.forecast-container {
+  margin-bottom: 30px;
+}
+
+.forecast-title {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  color: #2d3436;
+  font-weight: 600;
+}
+
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.forecast-card {
+  background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+  border-radius: 15px;
+  padding: 20px 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.forecast-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(253, 203, 110, 0.3);
+}
+
+.forecast-date {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #2d3436;
+}
+
+.forecast-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.forecast-temps {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 10px;
+}
+
+.forecast-high {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.forecast-low {
+  opacity: 0.7;
+  font-size: 1rem;
+}
+
+.forecast-desc {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  font-weight: 500;
+}
+
+/* Welcome Message Styles */
+.welcome-message {
+  text-align: center;
+  padding: 60px 30px;
+  color: #636e72;
+}
+
+.welcome-message h2 {
+  font-size: 2rem;
+  margin-bottom: 15px;
+  color: #2d3436;
+}
+
+.welcome-message p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    margin: 10px;
+    padding: 20px;
+  }
+  
+  .title {
+    font-size: 2rem;
+  }
+  
+  .search-input-container {
+    flex-direction: column;
+  }
+  
+  .search-button {
+    width: 100%;
+  }
+  
+  .weather-main {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .weather-temp {
+    font-size: 3rem;
+  }
+  
+  .weather-details {
+    grid-template-columns: 1fr;
+  }
+  
+  .forecast-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 10px;
+  }
+  
+  .container {
+    padding: 15px;
+  }
+  
+  .title {
+    font-size: 1.8rem;
+  }
+  
+  .forecast-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .weather-icon {
+    font-size: 3rem;
+  }
+  
+  .weather-temp {
+    font-size: 2.5rem;
+  }
+}
+
+/* Accessibility Improvements */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.search-input:focus,
+.unit-button:focus,
+.search-button:focus {
+  outline: 3px solid #74b9ff;
+  outline-offset: 2px;
+}
+
+## Key Changes Made:
+
+1. **Downgraded TypeScript**: Changed from `^5.1.6` to `^4.9.5` to be compatible with `react-scripts@5.0.1`
+
+2. **Added Package Overrides**: Included `"overrides"` field to force TypeScript version resolution
+
+3. **Created .npmrc**: Added legacy peer dependencies flag to handle version conflicts
+
+4. **Simplified Dependencies**: Removed conflicting ESLint and TypeScript-related packages that were causing issues
+
+5. **Compatible Versions**: Ensured all dependency versions work together properly
+
+## Installation Instructions:
+
+1. Delete your current `node_modules` folder and `package-lock.json`
+2. Run: `npm install`
+3. If you still get warnings, run: `npm install --legacy-peer-deps`
+4. Start the app: `npm start`
+
+The corrected configuration maintains full TypeScript functionality while resolving the dependency conflicts that were preventing installation.

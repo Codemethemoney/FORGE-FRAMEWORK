@@ -1,0 +1,58 @@
+.todo-filters {
+  padding: 1.5rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+}
+
+.filters-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #1e293b;
+}
+
+.filters-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-button {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #64748b;
+}
+
+.filter-button:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.filter-button--active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+}
+
+.filter-button--active:hover {
+  background: linear-gradient(135deg, #5a6fd8 0%, #6b4190 100%);
+  border-color: #5a6fd8;
+}
+
+@media (max-width: 768px) {
+  .filters-buttons {
+    justify-content: center;
+  }
+  
+  .filter-button {
+    flex: 1;
+    min-width: 80px;
+  }
+}

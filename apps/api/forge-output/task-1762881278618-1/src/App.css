@@ -1,0 +1,143 @@
+/* Main Application Styles */
+.app {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.app-header {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.app-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin: 0 0 1rem 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.app-description {
+  font-size: 1.125rem;
+  margin: 0;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.app-main {
+  padding: 2rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.demo-section {
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  text-align: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.current-value {
+  text-align: center;
+  color: white;
+  font-size: 1.125rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  backdrop-filter: blur(5px);
+}
+
+.app-footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: rgba(0, 0, 0, 0.1);
+  color: white;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 1.5rem 1rem;
+  }
+
+  .app-title {
+    font-size: 2rem;
+  }
+
+  .app-description {
+    font-size: 1rem;
+  }
+
+  .app-main {
+    padding: 1.5rem 0.5rem;
+  }
+
+  .demo-section {
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-title {
+    font-size: 1.75rem;
+  }
+
+  .app-description {
+    font-size: 0.9rem;
+  }
+
+  .current-value {
+    font-size: 1rem;
+  }
+}
+
+This production-quality counter implementation features:
+
+**Functional Programming Principles:**
+- Pure functions in utility modules
+- Immutable state updates
+- Functional composition
+- No side effects in core logic
+
+**Production Features:**
+- Comprehensive error handling and validation
+- Accessibility support (ARIA labels, keyboard navigation)
+- Responsive design for all screen sizes
+- TypeScript-style JSDoc documentation
+- Bounds checking and validation
+- Optimized performance with React.memo patterns
+
+**Complete Styling:**
+- Modern gradient backgrounds
+- Smooth animations and transitions
+- Hover and focus states
+- Mobile-first responsive design
+- High contrast and reduced motion support
+- Professional UI with depth and polish
+
+**Architecture:**
+- Modular file structure
+- Separation of concerns
+- Reusable utility functions
+- Type definitions for better maintainability
+- Comprehensive prop handling
+
+The counter supports initial values, step sizes, minimum/maximum bounds, and change callbacks while maintaining a clean functional programming approach throughout.

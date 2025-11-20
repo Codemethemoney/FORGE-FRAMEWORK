@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2025-11-18T23:59:12.147Z",
+  "generator": {
+    "name": "FORGE Framework",
+    "version": "1.0.0",
+    "agents": [
+      "Developer",
+      "Test",
+      "Audit",
+      "Documentation",
+      "Memory",
+      "Provenance"
+    ]
+  },
+  "source": {
+    "type": "user_prompt",
+    "content": "Create a full-stack task management application with React and TypeScript frontend, including user authentication with JWT tokens, CRUD operations for tasks with categories and priorities, real-time updates using WebSockets, comprehensive error handling with retry logic, and unit tests for all core functions",
+    "hash": "663c576a"
+  },
+  "artifacts": [
+    {
+      "path": "src/types.ts",
+      "hash": "15f59376",
+      "size": 1873,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/utils/projectAnalyzer.ts",
+      "hash": "66bd14ad",
+      "size": 4221,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/hooks/useProjectData.ts",
+      "hash": "311b2fbb",
+      "size": 2887,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/components/ProjectAnalyzer.tsx",
+      "hash": "38d6a939",
+      "size": 4967,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/components/ProjectOverview.tsx",
+      "hash": "7359bd4a",
+      "size": 5956,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/components/TaskManager.tsx",
+      "hash": "496272dc",
+      "size": 8854,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/utils/taskUtils.ts",
+      "hash": "154eec13",
+      "size": 2410,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/hooks/useTasks.ts",
+      "hash": "3e8c035e",
+      "size": 2288,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.147Z"
+    },
+    {
+      "path": "src/components/TaskCard.tsx",
+      "hash": "117745b0",
+      "size": 2927,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/components/TaskForm.tsx",
+      "hash": "2a4d1a06",
+      "size": 5498,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/components/TaskFilters.tsx",
+      "hash": "1349ef26",
+      "size": 2625,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/components/TaskStats.tsx",
+      "hash": "66f382e5",
+      "size": 1371,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/components/Modal.tsx",
+      "hash": "1fcc4409",
+      "size": 1139,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/App.tsx",
+      "hash": "15ada68b",
+      "size": 3577,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "src/App.css",
+      "hash": "3054d4cf",
+      "size": 3044,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    },
+    {
+      "path": "audit/security-audit-report.md",
+      "hash": "52937003",
+      "size": 1802,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:59:12.148Z"
+    }
+  ],
+  "pipeline": {
+    "phases": {
+      "clarify": 0,
+      "decompose": 0,
+      "map": 0,
+      "validate": 0,
+      "execute": 276699,
+      "aggregate": 1,
+      "report": 0
+    },
+    "totalDuration": 276700,
+    "status": "completed"
+  },
+  "verification": {
+    "checksumAlgorithm": "simple-hash",
+    "recordChecksum": "13bf30b3"
+  }
+}

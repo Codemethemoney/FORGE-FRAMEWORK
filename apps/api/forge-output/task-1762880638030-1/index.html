@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <meta name="description" content="A simple calculator with add and multiply functions">
+    <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+    <div id="calculator-app"></div>
+    
+    <script src="src/calculator.js"></script>
+    <script src="src/calculatorUI.js"></script>
+    <script>
+        // Initialize the calculator when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            calculatorUI.init();
+        });
+    </script>
+</body>
+</html>

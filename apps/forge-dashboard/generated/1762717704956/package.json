@@ -1,0 +1,14 @@
+{
+  "name": "createexpressapiserv",
+  "version": "1.0.0",
+  "description": "Create Express API server",
+  "dependencies": {
+    "react": "latest",
+    "typescript": "latest"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "jest"
+  }
+}

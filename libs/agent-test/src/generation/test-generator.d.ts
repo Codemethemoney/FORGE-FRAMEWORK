@@ -1,0 +1,45 @@
+import { TestGenerationContext, TestGenerationResult } from '../types';
+export declare class TestGenerationEngine {
+    private readonly templateEngine;
+    private readonly codeAnalyzer;
+    private readonly mockGenerator;
+    private readonly assertionGenerator;
+    private readonly edgeCaseGenerator;
+    private readonly project;
+    constructor();
+    generateTests(context: TestGenerationContext): Promise<TestGenerationResult>;
+    private generateTypeScriptTests;
+    private generateFunctionTestSuite;
+    private generateClassTestSuite;
+    private generateHappyPathTest;
+    private generateTestCode;
+    private generateVitestCode;
+    private generateJestCode;
+    private generateMochaCode;
+    private generateTestValue;
+    private generateParameterValidationTests;
+    private generateNullParameterTest;
+    private generateWrongTypeTest;
+    private getWrongTypeValue;
+    private generateErrorHandlingTests;
+    private generateConstructorTests;
+    private generateMethodTests;
+    private generatePropertyTests;
+    private generateIntegrationTestSuite;
+    private generatePythonTests;
+    private generateJavaTests;
+    private validateContext;
+    private determineStrategy;
+    private applyTestFirstStrategy;
+    private addEdgeCases;
+    private estimateCoverage;
+    private generateBeforeAll;
+    private generateAfterAll;
+    private generateBeforeEach;
+    private generateAfterEach;
+    private generateClassBeforeAll;
+    private generateClassAfterAll;
+    private generateClassBeforeEach;
+    private generateClassAfterEach;
+}
+//# sourceMappingURL=test-generator.d.ts.map

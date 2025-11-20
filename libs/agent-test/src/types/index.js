@@ -1,0 +1,89 @@
+export var TestType;
+(function (TestType) {
+    TestType["UNIT"] = "unit";
+    TestType["INTEGRATION"] = "integration";
+    TestType["E2E"] = "e2e";
+    TestType["PERFORMANCE"] = "performance";
+    TestType["SECURITY"] = "security";
+    TestType["ACCESSIBILITY"] = "accessibility";
+    TestType["SNAPSHOT"] = "snapshot";
+    TestType["PROPERTY"] = "property";
+    TestType["MUTATION"] = "mutation";
+    TestType["CONTRACT"] = "contract";
+})(TestType || (TestType = {}));
+export var TestStrategy;
+(function (TestStrategy) {
+    TestStrategy["TEST_FIRST"] = "test-first";
+    TestStrategy["TEST_AFTER"] = "test-after";
+    TestStrategy["BEHAVIOR_DRIVEN"] = "behavior-driven";
+    TestStrategy["DATA_DRIVEN"] = "data-driven";
+    TestStrategy["PROPERTY_BASED"] = "property-based";
+    TestStrategy["MUTATION_BASED"] = "mutation-based";
+    TestStrategy["EXAMPLE_BASED"] = "example-based";
+    TestStrategy["SPECIFICATION_BASED"] = "specification-based";
+})(TestStrategy || (TestStrategy = {}));
+export var TestFramework;
+(function (TestFramework) {
+    TestFramework["VITEST"] = "vitest";
+    TestFramework["JEST"] = "jest";
+    TestFramework["MOCHA"] = "mocha";
+    TestFramework["JASMINE"] = "jasmine";
+    TestFramework["PLAYWRIGHT"] = "playwright";
+    TestFramework["CYPRESS"] = "cypress";
+    TestFramework["PUPPETEER"] = "puppeteer";
+    TestFramework["TAP"] = "tap";
+    TestFramework["AVA"] = "ava";
+    TestFramework["UTEST"] = "utest";
+})(TestFramework || (TestFramework = {}));
+export var AssertionLibrary;
+(function (AssertionLibrary) {
+    AssertionLibrary["VITEST"] = "vitest";
+    AssertionLibrary["CHAI"] = "chai";
+    AssertionLibrary["EXPECT"] = "expect";
+    AssertionLibrary["ASSERT"] = "assert";
+    AssertionLibrary["SHOULD"] = "should";
+    AssertionLibrary["JEST_EXPECT"] = "jest-expect";
+    AssertionLibrary["NODE_ASSERT"] = "node-assert";
+})(AssertionLibrary || (AssertionLibrary = {}));
+export var CoverageCriteria;
+(function (CoverageCriteria) {
+    CoverageCriteria["STATEMENT"] = "statement";
+    CoverageCriteria["BRANCH"] = "branch";
+    CoverageCriteria["FUNCTION"] = "function";
+    CoverageCriteria["LINE"] = "line";
+    CoverageCriteria["PATH"] = "path";
+    CoverageCriteria["MUTATION"] = "mutation";
+    CoverageCriteria["CONDITION"] = "condition";
+    CoverageCriteria["DECISION"] = "decision";
+})(CoverageCriteria || (CoverageCriteria = {}));
+export var TestPriority;
+(function (TestPriority) {
+    TestPriority["CRITICAL"] = "critical";
+    TestPriority["HIGH"] = "high";
+    TestPriority["MEDIUM"] = "medium";
+    TestPriority["LOW"] = "low";
+    TestPriority["TRIVIAL"] = "trivial";
+})(TestPriority || (TestPriority = {}));
+export var TestStatus;
+(function (TestStatus) {
+    TestStatus["PENDING"] = "pending";
+    TestStatus["RUNNING"] = "running";
+    TestStatus["PASSED"] = "passed";
+    TestStatus["FAILED"] = "failed";
+    TestStatus["SKIPPED"] = "skipped";
+    TestStatus["TIMEOUT"] = "timeout";
+    TestStatus["ERROR"] = "error";
+    TestStatus["FLAKY"] = "flaky";
+})(TestStatus || (TestStatus = {}));
+export var TestAgentEvent;
+(function (TestAgentEvent) {
+    TestAgentEvent["GENERATION_STARTED"] = "generation:started";
+    TestAgentEvent["GENERATION_COMPLETED"] = "generation:completed";
+    TestAgentEvent["GENERATION_FAILED"] = "generation:failed";
+    TestAgentEvent["EXECUTION_STARTED"] = "execution:started";
+    TestAgentEvent["EXECUTION_COMPLETED"] = "execution:completed";
+    TestAgentEvent["EXECUTION_FAILED"] = "execution:failed";
+    TestAgentEvent["COVERAGE_CALCULATED"] = "coverage:calculated";
+    TestAgentEvent["ANALYSIS_COMPLETED"] = "analysis:completed";
+    TestAgentEvent["OPTIMIZATION_SUGGESTED"] = "optimization:suggested";
+})(TestAgentEvent || (TestAgentEvent = {}));

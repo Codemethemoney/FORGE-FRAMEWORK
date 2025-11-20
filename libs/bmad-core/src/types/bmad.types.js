@@ -1,0 +1,50 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.BMadEventType = exports.TaskStatus = exports.TaskType = exports.ComplexityLevel = void 0;
+var ComplexityLevel;
+(function (ComplexityLevel) {
+    ComplexityLevel[ComplexityLevel["TRIVIAL"] = 0] = "TRIVIAL";
+    ComplexityLevel[ComplexityLevel["SIMPLE"] = 1] = "SIMPLE";
+    ComplexityLevel[ComplexityLevel["MODERATE"] = 2] = "MODERATE";
+    ComplexityLevel[ComplexityLevel["COMPLEX"] = 3] = "COMPLEX";
+    ComplexityLevel[ComplexityLevel["VERY_COMPLEX"] = 4] = "VERY_COMPLEX";
+})(ComplexityLevel || (exports.ComplexityLevel = ComplexityLevel = {}));
+var TaskType;
+(function (TaskType) {
+    TaskType["ATOMIC"] = "atomic";
+    TaskType["COMPOSITE"] = "composite";
+    TaskType["PARALLEL"] = "parallel";
+    TaskType["SEQUENTIAL"] = "sequential";
+    TaskType["CONDITIONAL"] = "conditional";
+    TaskType["ITERATIVE"] = "iterative";
+})(TaskType || (exports.TaskType = TaskType = {}));
+var TaskStatus;
+(function (TaskStatus) {
+    TaskStatus["PENDING"] = "pending";
+    TaskStatus["DECOMPOSING"] = "decomposing";
+    TaskStatus["MAPPED"] = "mapped";
+    TaskStatus["VALIDATING"] = "validating";
+    TaskStatus["EXECUTING"] = "executing";
+    TaskStatus["ASSEMBLING"] = "assembling";
+    TaskStatus["DELIVERED"] = "delivered";
+    TaskStatus["FAILED"] = "failed";
+    TaskStatus["CANCELLED"] = "cancelled";
+})(TaskStatus || (exports.TaskStatus = TaskStatus = {}));
+var BMadEventType;
+(function (BMadEventType) {
+    BMadEventType["TASK_CREATED"] = "task.created";
+    BMadEventType["TASK_UPDATED"] = "task.updated";
+    BMadEventType["TASK_DECOMPOSED"] = "task.decomposed";
+    BMadEventType["TASK_MAPPED"] = "task.mapped";
+    BMadEventType["TASK_VALIDATED"] = "task.validated";
+    BMadEventType["TASK_EXECUTING"] = "task.executing";
+    BMadEventType["TASK_COMPLETED"] = "task.completed";
+    BMadEventType["TASK_FAILED"] = "task.failed";
+    BMadEventType["TASK_CANCELLED"] = "task.cancelled";
+    BMadEventType["CHECKPOINT_REACHED"] = "checkpoint.reached";
+    BMadEventType["DEPENDENCY_RESOLVED"] = "dependency.resolved";
+    BMadEventType["CYCLE_DETECTED"] = "cycle.detected";
+    BMadEventType["PERFORMANCE_DEGRADED"] = "performance.degraded";
+    BMadEventType["ERROR_OCCURRED"] = "error.occurred";
+    BMadEventType["WARNING_RAISED"] = "warning.raised";
+})(BMadEventType || (exports.BMadEventType = BMadEventType = {}));

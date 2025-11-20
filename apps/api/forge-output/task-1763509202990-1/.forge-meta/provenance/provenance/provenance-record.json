@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2025-11-18T23:41:37.222Z",
+  "generator": {
+    "name": "FORGE Framework",
+    "version": "1.0.0",
+    "agents": [
+      "Developer",
+      "Test",
+      "Audit",
+      "Documentation",
+      "Memory",
+      "Provenance"
+    ]
+  },
+  "source": {
+    "type": "user_prompt",
+    "content": "Create a todo list app with React",
+    "hash": "554f59d1"
+  },
+  "artifacts": [
+    {
+      "path": "index.js",
+      "hash": "68fa52e7",
+      "size": 802,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:41:37.222Z"
+    },
+    {
+      "path": "audit/security-audit-report.md",
+      "hash": "3d336e66",
+      "size": 685,
+      "generatedBy": "DeveloperAgent",
+      "timestamp": "2025-11-18T23:41:37.222Z"
+    }
+  ],
+  "pipeline": {
+    "phases": {
+      "clarify": 1,
+      "decompose": 0,
+      "map": 0,
+      "validate": 1,
+      "execute": 34144,
+      "aggregate": 1,
+      "report": 0
+    },
+    "totalDuration": 34147,
+    "status": "completed"
+  },
+  "verification": {
+    "checksumAlgorithm": "simple-hash",
+    "recordChecksum": "3777e4cd"
+  }
+}

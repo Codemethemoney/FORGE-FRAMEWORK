@@ -1,0 +1,200 @@
+/* Global styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.6;
+  color: #2d3748;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+/* App layout */
+.app {
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.app__container {
+  max-width: 1200px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Header styles */
+.app__header {
+  background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
+  color: #ffffff;
+  padding: 40px;
+  text-align: center;
+}
+
+.app__title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -0.025em;
+}
+
+.app__description {
+  font-size: 18px;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Main content */
+.app__main {
+  padding: 40px;
+}
+
+/* Demo sections */
+.demo-section {
+  margin-bottom: 48px;
+}
+
+.demo-section:last-child {
+  margin-bottom: 0;
+}
+
+.demo-section__title {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #2d3748;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+/* Button grid layout */
+.button-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.button-grid--vertical {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Counter demo */
+.counter-demo {
+  background: #f7fafc;
+  padding: 32px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.counter-demo__text {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-align: center;
+  color: #4a5568;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .app {
+    padding: 10px;
+  }
+  
+  .app__header {
+    padding: 24px;
+  }
+  
+  .app__title {
+    font-size: 24px;
+  }
+  
+  .app__description {
+    font-size: 16px;
+  }
+  
+  .app__main {
+    padding: 24px;
+  }
+  
+  .demo-section {
+    margin-bottom: 32px;
+  }
+  
+  .demo-section__title {
+    font-size: 20px;
+  }
+  
+  .button-grid {
+    gap: 12px;
+  }
+  
+  .counter-demo {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app__header {
+    padding: 20px;
+  }
+  
+  .app__title {
+    font-size: 20px;
+  }
+  
+  .app__description {
+    font-size: 14px;
+  }
+  
+  .app__main {
+    padding: 16px;
+  }
+  
+  .button-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .button-grid--vertical {
+    align-items: stretch;
+  }
+  
+  .counter-demo {
+    padding: 16px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .app {
+    background: none;
+    padding: 0;
+  }
+  
+  .app__container {
+    box-shadow: none;
+    border: 1px solid #000000;
+  }
+  
+  .app__header {
+    background: none !important;
+    color: #000000 !important;
+    border-bottom: 2px solid #000000;
+  }
+  
+  .counter-demo {
+    background: none !important;
+    border: 1px solid #000000 !important;
+  }
+}

@@ -1,0 +1,47 @@
+import { BaseAgent, AgentConfig, AgentType } from '@forge/agent-core';
+import { Task } from '@forge/agent-tasks';
+import { TestAgentMetrics, TestGenerationResult, TestExecutionResult, CoverageReport, TestAnalysisResult } from './types';
+export * from './types';
+export * from './errors';
+export { TestGenerationEngine } from './generation/test-generator';
+export { MockGenerator } from './generation/mock-generator';
+export { AssertionGenerator } from './generation/assertion-generator';
+export { EdgeCaseGenerator } from './generation/edge-case-generator';
+export { TestTemplateEngine } from './templates/template-engine';
+export { defaultTemplates } from './templates/default-templates';
+export { CodeAnalyzer } from './analysis/code-analyzer';
+export { TestExecutor } from './execution/test-executor';
+export { CoverageAnalyzer } from './coverage/coverage-analyzer';
+export { ResultAggregator } from './aggregation/result-aggregator';
+export declare class TestAgent extends BaseAgent {
+    private readonly generationEngine;
+    private readonly executor;
+    private readonly coverageAnalyzer;
+    private readonly resultAggregator;
+    private readonly codeAnalyzer;
+    private metrics;
+    constructor(config: AgentConfig);
+    initialize(): Promise<void>;
+    processTask(task: Task): Promise<void>;
+    generateTests(task: Task): Promise<TestGenerationResult>;
+    executeTests(task: Task): Promise<TestExecutionResult[]>;
+    analyzeCoverage(task: Task): Promise<CoverageReport>;
+    analyzeCode(task: Task): Promise<TestAnalysisResult>;
+    private createGenerationContext;
+    private createExecutionOptions;
+    private getTestSuites;
+    private getTestSuite;
+    private getExecutionResults;
+    private storeGenerationResult;
+    private storeExecutionResults;
+    private storeCoverageReport;
+    private generateOptimizationSuggestions;
+    private initializeMetrics;
+    getMetrics(): TestAgentMetrics;
+    generateReport(format?: 'json' | 'html' | 'text'): Promise<string>;
+    getType(): AgentType;
+    getCapabilities(): string[];
+}
+export declare function createTestAgent(config: AgentConfig): TestAgent;
+export declare const VERSION = "1.0.0";
+//# sourceMappingURL=index.d.ts.map

@@ -1,0 +1,367 @@
+/**
+ * Counter Component Styles
+ * Comprehensive styling with responsive design and accessibility considerations
+ */
+
+/* CSS Custom Properties for consistent theming */
+:root {
+  --counter-primary: #3b82f6;
+  --counter-primary-hover: #2563eb;
+  --counter-primary-active: #1d4ed8;
+  --counter-success: #10b981;
+  --counter-success-hover: #059669;
+  --counter-danger: #ef4444;
+  --counter-danger-hover: #dc2626;
+  --counter-neutral: #6b7280;
+  --counter-neutral-hover: #4b5563;
+  
+  --counter-bg: #ffffff;
+  --counter-surface: #f8fafc;
+  --counter-border: #e2e8f0;
+  --counter-text: #1f2937;
+  --counter-text-muted: #6b7280;
+  --counter-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --counter-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  
+  --counter-radius: 12px;
+  --counter-radius-sm: 8px;
+  --counter-spacing: 1rem;
+  --counter-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --counter-bg: #1f2937;
+    --counter-surface: #374151;
+    --counter-border: #4b5563;
+    --counter-text: #f9fafb;
+    --counter-text-muted: #d1d5db;
+    --counter-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --counter-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Container and layout */
+.counter-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--counter-spacing);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.counter-card {
+  background: var(--counter-bg);
+  border-radius: var(--counter-radius);
+  box-shadow: var(--counter-shadow-lg);
+  padding: 2rem;
+  text-align: center;
+  min-width: 320px;
+  max-width: 400px;
+  width: 100%;
+  border: 1px solid var(--counter-border);
+  transition: var(--counter-transition);
+}
+
+.counter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Typography */
+.counter-title {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--counter-text);
+  letter-spacing: -0.025em;
+}
+
+.counter-display {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--counter-surface);
+  border-radius: var(--counter-radius-sm);
+  border: 2px solid var(--counter-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.counter-display::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--counter-primary), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.counter-value {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--counter-primary);
+  font-variant-numeric: tabular-nums;
+  transition: var(--counter-transition);
+  display: inline-block;
+}
+
+.counter-value:hover {
+  transform: scale(1.05);
+}
+
+/* Button controls */
+.counter-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.counter-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: var(--counter-radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--counter-transition);
+  background: var(--counter-surface);
+  color: var(--counter-text);
+  position: relative;
+  overflow: hidden;
+  min-height: 80px;
+}
+
+.counter-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.counter-btn:hover::before {
+  width: 120%;
+  height: 120%;
+}
+
+.btn-icon {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.btn-text {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Button variants */
+.counter-btn--increment {
+  background: var(--counter-success);
+  color: white;
+  border-color: var(--counter-success);
+}
+
+.counter-btn--increment:hover:not(:disabled) {
+  background: var(--counter-success-hover);
+  border-color: var(--counter-success-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--counter-shadow);
+}
+
+.counter-btn--decrement {
+  background: var(--counter-danger);
+  color: white;
+  border-color: var(--counter-danger);
+}
+
+.counter-btn--decrement:hover:not(:disabled) {
+  background: var(--counter-danger-hover);
+  border-color: var(--counter-danger-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--counter-shadow);
+}
+
+.counter-btn--reset {
+  background: var(--counter-neutral);
+  color: white;
+  border-color: var(--counter-neutral);
+}
+
+.counter-btn--reset:hover {
+  background: var(--counter-neutral-hover);
+  border-color: var(--counter-neutral-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--counter-shadow);
+}
+
+/* Disabled state */
+.counter-btn--disabled,
+.counter-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.counter-btn--disabled:hover::before,
+.counter-btn:disabled:hover::before {
+  width: 0;
+  height: 0;
+}
+
+/* Focus states for accessibility */
+.counter-btn:focus {
+  outline: none;
+  ring: 3px solid rgba(59, 130, 246, 0.3);
+  border-color: var(--counter-primary);
+}
+
+.counter-btn:focus-visible {
+  outline: 2px solid var(--counter-primary);
+  outline-offset: 2px;
+}
+
+/* Active states */
+.counter-btn:active:not(:disabled) {
+  transform: translateY(0);
+  transition: none;
+}
+
+/* Counter info */
+.counter-info {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--counter-border);
+}
+
+.counter-bounds {
+  color: var(--counter-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .counter-container {
+    padding: 1rem;
+    align-items: flex-start;
+    padding-top: 2rem;
+  }
+
+  .counter-card {
+    padding: 1.5rem;
+    min-width: 280px;
+  }
+
+  .counter-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .counter-value {
+    font-size: 2.5rem;
+  }
+
+  .counter-controls {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .counter-btn {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 60px;
+    padding: 1rem;
+  }
+
+  .btn-icon {
+    font-size: 1.25rem;
+  }
+
+  .btn-text {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .counter-card {
+    margin: 0;
+    min-width: 260px;
+    border-radius: var(--counter-radius-sm);
+  }
+
+  .counter-display {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .counter-value {
+    font-size: 2rem;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .counter-btn {
+    border-width: 3px;
+  }
+  
+  .counter-value {
+    font-weight: 900;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .counter-display::before {
+    display: none;
+  }
+}
+
+/* Print styles */
+@media print {
+  .counter-container {
+    background: white;
+    box-shadow: none;
+  }
+  
+  .counter-card {
+    box-shadow: none;
+    border: 2px solid black;
+  }
+  
+  .counter-btn {
+    border: 2px solid black;
+    background: white !important;
+    color: black !important;
+  }
+}

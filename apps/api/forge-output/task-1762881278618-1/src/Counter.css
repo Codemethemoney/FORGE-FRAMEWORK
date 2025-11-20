@@ -1,0 +1,311 @@
+/* Counter Component Styles */
+.counter-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+}
+
+.counter-wrapper {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.2),
+    0 1px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  min-width: 300px;
+  max-width: 400px;
+  width: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.counter-wrapper:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.25),
+    0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.counter-title {
+  margin: 0 0 2rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2d3748;
+  letter-spacing: -0.025em;
+}
+
+.counter-display {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 16px;
+  border: 2px solid #e2e8f0;
+  position: relative;
+  overflow: hidden;
+}
+
+.counter-display::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transition: left 0.5s ease;
+}
+
+.counter-wrapper:hover .counter-display::before {
+  left: 100%;
+}
+
+.counter-value {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #2d3748;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  z-index: 1;
+}
+
+.counter-controls {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.counter-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  min-width: 120px;
+  height: 80px;
+  background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+}
+
+.counter-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.3s ease;
+}
+
+.counter-btn:hover::before {
+  left: 100%;
+}
+
+.counter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(66, 153, 225, 0.4);
+}
+
+.counter-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+}
+
+.counter-btn--increment {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+}
+
+.counter-btn--increment:hover {
+  box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+}
+
+.counter-btn--increment:active {
+  box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+}
+
+.counter-btn--decrement {
+  background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+  box-shadow: 0 4px 12px rgba(237, 137, 54, 0.3);
+}
+
+.counter-btn--decrement:hover {
+  box-shadow: 0 6px 20px rgba(237, 137, 54, 0.4);
+}
+
+.counter-btn--decrement:active {
+  box-shadow: 0 2px 8px rgba(237, 137, 54, 0.3);
+}
+
+.counter-btn--disabled {
+  background: linear-gradient(135deg, #a0aec0 0%, #718096 100%) !important;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: 0 2px 8px rgba(160, 174, 192, 0.2) !important;
+  opacity: 0.6;
+}
+
+.counter-btn__icon {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.counter-btn__text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.counter-bounds {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.875rem;
+  color: #718096;
+}
+
+.counter-bounds__min,
+.counter-bounds__max {
+  padding: 0.25rem 0.75rem;
+  background: #f7fafc;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .counter-container {
+    padding: 0.5rem;
+    min-height: 100vh;
+  }
+
+  .counter-wrapper {
+    padding: 2rem 1.5rem;
+    min-width: 280px;
+    margin: 0 auto;
+  }
+
+  .counter-title {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .counter-value {
+    font-size: 2.5rem;
+  }
+
+  .counter-display {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .counter-controls {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .counter-btn {
+    width: 100%;
+    height: 60px;
+    padding: 0.75rem 1rem;
+  }
+
+  .counter-btn__icon {
+    font-size: 1.25rem;
+  }
+
+  .counter-btn__text {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .counter-wrapper {
+    padding: 1.5rem 1rem;
+    min-width: 260px;
+  }
+
+  .counter-title {
+    font-size: 1.5rem;
+  }
+
+  .counter-value {
+    font-size: 2rem;
+  }
+
+  .counter-bounds {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .counter-wrapper {
+    background: white;
+    border: 2px solid #000;
+  }
+
+  .counter-display {
+    background: #f0f0f0;
+    border: 2px solid #000;
+  }
+
+  .counter-btn {
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .counter-wrapper,
+  .counter-btn,
+  .counter-display::before,
+  .counter-btn::before {
+    transition: none;
+  }
+
+  .counter-wrapper:hover {
+    transform: none;
+  }
+
+  .counter-btn:hover {
+    transform: none;
+  }
+}
+
+/* Focus styles for accessibility */
+.counter-btn:focus {
+  outline: 3px solid #4299e1;
+  outline-offset: 2px;
+}
+
+.counter-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.counter-btn:focus-visible {
+  outline: 3px solid #4299e1;
+  outline-offset: 2px;
+}

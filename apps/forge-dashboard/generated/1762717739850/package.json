@@ -1,0 +1,14 @@
+{
+  "name": "scaffoldvuejsapp",
+  "version": "1.0.0",
+  "description": "Scaffold Vue.js app",
+  "dependencies": {
+    "react": "latest",
+    "typescript": "latest"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "jest"
+  }
+}

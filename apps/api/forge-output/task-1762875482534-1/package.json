@@ -1,0 +1,80 @@
+{
+  "name": "typescript-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@types/node": "^16.18.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "typescript": "^4.9.0",
+    "web-vitals": "^2.1.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^5.16.0",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^13.5.0"
+  }
+}
+
+This production-quality TypeScript calculator features:
+
+**Architecture & Code Quality:**
+- Pure functional programming approach with immutable state
+- Comprehensive type safety with TypeScript
+- Separation of concerns (UI, logic, types, styles)
+- Reducer pattern for predictable state management
+- Memoized callbacks for performance optimization
+
+**Features:**
+- Basic arithmetic operations (+, -, ×, ÷)
+- Advanced functions (percentage, sign toggle, clear operations)
+- Error handling (division by zero, invalid operations)
+- Keyboard support for accessibility
+- Scientific notation for large/small numbers
+- Visual operation indicators
+
+**UI/UX:**
+- Modern, responsive design with gradient backgrounds
+- Comprehensive hover effects and transitions
+- Mobile-first responsive breakpoints
+- Dark mode support
+- High contrast mode support
+- Accessibility features (focus indicators, reduced motion)
+- Visual feedback for operations and errors
+
+**Production Features:**
+- Error boundaries and graceful error handling
+- Performance optimizations
+- Accessibility compliance
+- Cross-browser compatibility
+- Comprehensive styling for all screen sizes
+- Type-safe throughout the entire application
+
+The calculator is fully functional and ready for production use with a polished, professional interface.

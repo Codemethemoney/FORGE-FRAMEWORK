@@ -1,0 +1,67 @@
+.todo-app {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.todo-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  color: white;
+}
+
+.todo-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.todo-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  font-weight: 300;
+}
+
+.todo-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  margin: 0 auto;
+}
+
+.todo-form-section,
+.todo-stats-section,
+.todo-filters-section,
+.todo-list-section {
+  margin-bottom: 2rem;
+}
+
+.todo-list-section {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .todo-title {
+    font-size: 2.5rem;
+  }
+  
+  .todo-subtitle {
+    font-size: 1rem;
+  }
+  
+  .todo-container {
+    padding: 1.5rem;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .todo-title {
+    font-size: 2rem;
+  }
+  
+  .todo-container {
+    padding: 1rem;
+  }
+}

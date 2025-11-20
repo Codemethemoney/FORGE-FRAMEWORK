@@ -1,0 +1,14 @@
+{
+  "name": "scaffold1",
+  "version": "1.0.0",
+  "description": "Scaffold 1",
+  "dependencies": {
+    "react": "latest",
+    "typescript": "latest"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "jest"
+  }
+}
